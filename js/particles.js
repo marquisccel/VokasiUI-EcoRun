@@ -1,16 +1,16 @@
-/* Particle disintegration untuk judul "MAKE IT MATTER."
-   Teks dirender ke kanvas, di-sampling jadi partikel piksel, lalu:
-   - berkumpul membentuk judul saat masuk layar
-   - menyingkir dari kursor / jari
-   - hancur berhamburan saat diklik / ditap, lalu menyatu lagi */
+/* Particle title "MAKE IT MATTER."
+   - teks dirender ke kanvas, di-sampling jadi partikel piksel
+   - muncul (berkumpul) saat di-scroll ke area pandang
+   - menyingkir dari kursor / jari, hancur saat diklik lalu menyatu lagi
+   - saat di-scroll balik ke atas: larut piksel demi piksel dengan cepat, lalu muncul lagi saat kembali */
 (function () {
   "use strict";
 
   var h1 = document.querySelector(".tagline");
   if (!h1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  var LINES = ["MAKE IT", "MATTER."];
   var COLORS = ["#1a2fff", "#0a1280"];
+  var DISSOLVE_MS = 420;
 
   var canvas = document.createElement("canvas");
   canvas.className = "tagline__canvas";
@@ -18,14 +18,26 @@
   var ctx = canvas.getContext("2d");
 
   var W = 0, H = 0, dpr = 1, size = 3, radius = 100;
-  var n = 0, ox, oy, px, py, vx, vy, col;
+  var n = 0, ox, oy, px, py, vx, vy, dis;
   var groups = [];
-  var visible = false, revealed = false, running = false, raf = 0, t = 0;
-  var mouse = { x: -9999, y: -9999, lx: -9999, ly: -9999, vx: 0, vy: 0 };
+  var visible = false, revealed = false, dissolving = false, dissolveStart = 0;
+  var running = false, t = 0;
+
+  // kursor dalam koordinat viewport (bukan koordinat kanvas) supaya scroll tidak dianggap gerakan kursor
+  var cur = { x: -9999, y: -9999, lx: -9999, ly: -9999, vx: 0, vy: 0 };
+  var mouse = { x: -9999, y: -9999 };
+  var scrolling = false, scrollTimer = 0;
+
+  function scatter() {
+    for (var i = 0; i < n; i++) {
+      px[i] = ox[i] + (Math.random() - 0.5) * 220;
+      py[i] = oy[i] + (Math.random() - 0.3) * 220;
+      vx[i] = 0; vy[i] = 0;
+    }
+  }
 
   function build() {
-    var cs = getComputedStyle(h1);
-    var fs = parseFloat(cs.fontSize);
+    var fs = parseFloat(getComputedStyle(h1).fontSize);
     W = h1.clientWidth;
     H = h1.clientHeight;
     if (!W || !H) return;
@@ -34,6 +46,11 @@
     canvas.style.height = H + "px";
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
+
+    // layar sempit: dua baris (sesuai CSS), selain itu satu baris
+    var firstLine = h1.querySelector(".line");
+    var stacked = firstLine && getComputedStyle(firstLine).display === "block";
+    var LINES = stacked ? ["MAKE IT", "MATTER."] : ["MAKE IT MATTER."];
 
     var off = document.createElement("canvas");
     off.width = W; off.height = H;
@@ -46,13 +63,15 @@
     setFont(fs);
     var widest = Math.max.apply(null, LINES.map(function (l) { return o.measureText(l).width; }));
     var lh = H / LINES.length;
-    // pas-kan lebar kontainer, tapi jangan melebihi tinggi baris
-    var fit = Math.min(fs * (W / widest) * 0.99, lh * 1.02);
+    var fit = Math.min(fs * (W / widest) * 0.99, lh * 1.02);   // pas lebar, jangan melebihi tinggi baris
     if (Math.abs(fit - fs) > 0.5) { fs = fit; setFont(fs); }
 
+    // mode satu baris: "MAKE IT " biru, "MATTER." biru tua
+    var splitX = stacked ? 0 : o.measureText("MAKE IT ").width;
+
+    o.fillStyle = "#000";
     o.textBaseline = "alphabetic";
     LINES.forEach(function (line, i) {
-      o.fillStyle = i === 0 ? "#fff" : "#96ff2b";
       o.fillText(line, 0, i * lh + lh / 2 + fs * 0.34);
     });
 
@@ -64,10 +83,8 @@
     var tmp = [];
     for (var y = 0; y < H; y += gap) {
       for (var x = 0; x < W; x += gap) {
-        var a = data[(y * W + x) * 4 + 3];
-        if (a > 140) {
-          var line = y < lh ? 0 : 1;
-          var c = line === 1 ? 1 : 0;
+        if (data[(y * W + x) * 4 + 3] > 140) {
+          var c = stacked ? (y < lh ? 0 : 1) : (x < splitX ? 0 : 1);
           tmp.push([x, y, c]);
         }
       }
@@ -78,15 +95,15 @@
     ox = new Float32Array(n); oy = new Float32Array(n);
     px = new Float32Array(n); py = new Float32Array(n);
     vx = new Float32Array(n); vy = new Float32Array(n);
-    col = new Uint8Array(n);
+    dis = new Float32Array(n).fill(Infinity);
     groups = [];
-    var last = -1;
+    var last = -1, col = [];
     for (var i = 0; i < n; i++) {
       ox[i] = tmp[i][0]; oy[i] = tmp[i][1]; col[i] = tmp[i][2];
-      px[i] = ox[i] + (Math.random() - 0.5) * 220; py[i] = oy[i] + (Math.random() - 0.3) * 220; // mulai tersebar, lalu berkumpul pelan
       if (col[i] !== last) { groups.push({ c: col[i], start: i }); last = col[i]; }
     }
     for (var g = 0; g < groups.length; g++) groups[g].end = g + 1 < groups.length ? groups[g + 1].start : n;
+    scatter();
 
     h1.classList.add("has-canvas");
     if (!canvas.parentNode) h1.appendChild(canvas);
@@ -96,82 +113,133 @@
   function step() {
     t += 0.016;
     var R2 = radius * radius;
+    var active = mouse.x > -999;
     for (var i = 0; i < n; i++) {
       var tx = ox[i] + Math.sin(t * 1.4 + oy[i] * 0.02) * 0.6;
       var ty = oy[i] + Math.cos(t * 1.2 + ox[i] * 0.02) * 0.6;
-      var dx = px[i] - mouse.x, dy = py[i] - mouse.y;
-      var d2 = dx * dx + dy * dy;
-      if (d2 < R2 && d2 > 0.01) {
-        var d = Math.sqrt(d2), f = (1 - d / radius);
-        var push = f * f * 5;                       // tolakan kuat di dekat kursor
-        var swirl = f * 0.9;                        // sedikit putaran supaya terurai organik
-        vx[i] += (dx / d) * push - (dy / d) * swirl + mouse.vx * f * 0.18 + (Math.random() - 0.5) * f * 1;
-        vy[i] += (dy / d) * push + (dx / d) * swirl + mouse.vy * f * 0.18 + (Math.random() - 0.5) * f * 1;
+      if (active) {
+        var dx = px[i] - mouse.x, dy = py[i] - mouse.y;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > 0.01) {
+          var d = Math.sqrt(d2), f = 1 - d / radius;
+          var push = f * f * 5, swirl = f * 0.9;
+          vx[i] += (dx / d) * push - (dy / d) * swirl + cur.vx * f * 0.18 + (Math.random() - 0.5) * f;
+          vy[i] += (dy / d) * push + (dx / d) * swirl + cur.vy * f * 0.18 + (Math.random() - 0.5) * f;
+        }
       }
-      vx[i] += (tx - px[i]) * 0.05;               // balik pelan, jadi urai terlihat lama
+      vx[i] += (tx - px[i]) * 0.05;
       vy[i] += (ty - py[i]) * 0.05;
       vx[i] *= 0.88; vy[i] *= 0.88;
       px[i] += vx[i]; py[i] += vy[i];
     }
   }
 
-  function draw() {
+  function draw(elapsed) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     for (var g = 0; g < groups.length; g++) {
       ctx.fillStyle = COLORS[groups[g].c];
-      for (var i = groups[g].start; i < groups[g].end; i++) ctx.fillRect(px[i], py[i], size, size);
+      for (var i = groups[g].start; i < groups[g].end; i++) {
+        if (dis[i] <= elapsed) continue;        // piksel ini sudah larut
+        ctx.fillRect(px[i], py[i], size, size);
+      }
     }
   }
 
-  function loop() {
-    if (!visible) { running = false; return; }
-    // kecepatan kursor (dihaluskan) dipakai untuk "menyapu" partikel
-    if (mouse.x < -999 || mouse.lx < -999) {
-      mouse.vx = 0; mouse.vy = 0;
+  function updatePointer() {
+    if (cur.x > -999 && !scrolling) {
+      var r = canvas.getBoundingClientRect();
+      mouse.x = cur.x - r.left;
+      mouse.y = cur.y - r.top;
+      if (cur.lx > -999) {
+        cur.vx = Math.max(-40, Math.min(40, (cur.x - cur.lx) * 0.5 + cur.vx * 0.5));
+        cur.vy = Math.max(-40, Math.min(40, (cur.y - cur.ly) * 0.5 + cur.vy * 0.5));
+      }
+      cur.lx = cur.x; cur.ly = cur.y;
     } else {
-      mouse.vx = Math.max(-40, Math.min(40, (mouse.x - mouse.lx) * 0.5 + mouse.vx * 0.5));
-      mouse.vy = Math.max(-40, Math.min(40, (mouse.y - mouse.ly) * 0.5 + mouse.vy * 0.5));
+      mouse.x = mouse.y = -9999;               // saat scroll, kursor tidak mengganggu judul
+      cur.vx = cur.vy = 0;
+      cur.lx = cur.ly = -9999;
     }
-    mouse.lx = mouse.x; mouse.ly = mouse.y;
-    step(); draw();
-    raf = requestAnimationFrame(loop);
   }
-  function start() { if (!running && n) { running = true; raf = requestAnimationFrame(loop); } }
 
-  function burst() {
+  function loop(now) {
+    if (!visible && !dissolving) { running = false; return; }
+    updatePointer();
+    step();
+    var elapsed = -1;
+    if (dissolving) {
+      elapsed = now - dissolveStart;
+      if (elapsed > DISSOLVE_MS + 40) {
+        finishDissolve();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);   // kosongkan, jangan gambar partikel tersebar
+        requestAnimationFrame(loop);
+        return;
+      }
+    }
+    draw(elapsed);
+    requestAnimationFrame(loop);
+  }
+  function start() { if (!running && n) { running = true; requestAnimationFrame(loop); } }
+
+  function startDissolve() {
+    if (dissolving || !n) return;
+    dissolving = true;
+    dissolveStart = performance.now();
+    for (var i = 0; i < n; i++) dis[i] = Math.random() * DISSOLVE_MS;   // tiap piksel punya waktu hilang acak
+    start();
+  }
+  function finishDissolve() {
+    dissolving = false;
+    revealed = false;
+    canvas.classList.remove("is-shown");
+    dis.fill(Infinity);
+    scatter();                                  // siap berkumpul lagi saat muncul berikutnya
+  }
+
+  function reveal() {
+    if (dissolving) { dissolving = false; dis.fill(Infinity); }
+    if (!revealed) { scatter(); revealed = true; }
+    canvas.classList.add("is-shown");
+    start();
+  }
+
+  window.addEventListener("pointermove", function (e) { cur.x = e.clientX; cur.y = e.clientY; }, { passive: true });
+  document.addEventListener("pointerleave", function () { cur.x = cur.y = -9999; });
+  window.addEventListener("scroll", function () {
+    scrolling = true;
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () { scrolling = false; }, 140);
+  }, { passive: true });
+
+  canvas.addEventListener("pointerdown", function (e) {
+    cur.x = e.clientX; cur.y = e.clientY;
     var s = radius * 0.17;
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, sp = (0.3 + Math.random()) * s;
       vx[i] += Math.cos(a) * sp;
-      vy[i] += Math.sin(a) * sp - s * 0.25; // sedikit terangkat seperti serpihan
+      vy[i] += Math.sin(a) * sp - s * 0.25;
     }
-  }
+  });
+  canvas.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") cur.x = cur.y = -9999; });
 
-  function setMouse(e) {
-    var r = canvas.getBoundingClientRect();
-    mouse.x = e.clientX - r.left;
-    mouse.y = e.clientY - r.top;
-  }
-
-  window.addEventListener("pointermove", setMouse, { passive: true });
-  document.addEventListener("pointerleave", function () { mouse.x = mouse.y = -9999; });
-  canvas.addEventListener("pointerdown", function (e) { setMouse(e); burst(); });
-  canvas.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") mouse.x = mouse.y = -9999; });
-
+  // muncul saat judul masuk area pandang; larut hanya bila hilang lewat sisi BAWAH (scroll balik ke atas)
   new IntersectionObserver(function (entries) {
-    visible = entries[0].isIntersecting;
-    if (visible) { revealed = true; canvas.classList.add("is-shown"); start(); }
-  }, { threshold: 0.2, rootMargin: "0px 0px -25% 0px" }).observe(h1);  // baru muncul setelah di-scroll
+    var e = entries[0];
+    visible = e.isIntersecting;
+    if (visible) reveal();
+    else if (revealed && e.boundingClientRect.top > 0) startDissolve();
+  }, { threshold: 0.2, rootMargin: "0px 0px -25% 0px" }).observe(h1);
 
   var rt;
   window.addEventListener("resize", function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { build(); if (visible) start(); }, 200);
+    rt = setTimeout(function () { build(); if (visible) { revealed = false; reveal(); } }, 200);
   });
 
   var fontReady = document.fonts && document.fonts.load
     ? document.fonts.load("900 100px Archivo").then(function () { return document.fonts.ready; }).catch(function () {})
     : Promise.resolve();
-  fontReady.then(function () { build(); if (visible) start(); });
+  fontReady.then(function () { build(); if (visible) { revealed = false; reveal(); } });
 })();

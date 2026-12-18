@@ -23,7 +23,9 @@ body {
   overflow-x: hidden;
 }
 
-.container { width: min(1120px, 100% - 40px); margin-inline: auto; position: relative; z-index: 1; }
+.container { position: relative; z-index: 1; }
+/* konten body sejajar dengan awal teks di banner (margin kiri teks banner ≈ 7.5% lebar halaman) */
+.site-body .container { width: min(calc(100% - 15vw), 1700px); margin-left: 7.5vw; margin-right: auto; }
 
 /* ---------- Hero: setinggi banner ---------- */
 .hero { background: #1a2fff; overflow: hidden; }
@@ -61,7 +63,8 @@ body {
 
 .tagline {
   margin: 0 0 clamp(36px, 6vw, 72px);
-  font-size: clamp(3.6rem, 14vw, 10.5rem);
+  font-size: clamp(2.4rem, 7.2vw, 9rem);
+  white-space: nowrap;
   font-weight: 900;
   font-stretch: 110%;
   line-height: 0.92;
@@ -69,7 +72,7 @@ body {
   text-transform: uppercase;
   color: var(--blue);
 }
-.tagline .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.tagline .line { display: inline; }
 .tagline .line__inner { display: inline-block; }
 .tagline .line:nth-child(2) .line__inner { color: transparent; -webkit-text-stroke: clamp(1.5px, 0.25vw, 3px) var(--blue-dark); }
 .tagline b { color: var(--lime); -webkit-text-stroke: 0; }
@@ -118,8 +121,8 @@ body {
 /* ---------- Statement ---------- */
 .statement { margin-top: clamp(80px, 12vw, 160px); position: relative; z-index: 1; }
 .statement__panel {
-  width: min(1240px, 100% - 24px);
-  margin-inline: auto;
+  width: min(calc(100% - 15vw), 1700px);
+  margin-left: 7.5vw;
   padding: clamp(40px, 8vw, 110px) clamp(24px, 6vw, 90px);
   border-radius: clamp(24px, 4vw, 44px);
   background: var(--lime);
@@ -209,6 +212,11 @@ body {
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .intro__cols, .pillars { grid-template-columns: 1fr; }
+}
+/* layar sempit: judul dua baris agar tetap besar */
+@media (max-width: 600px) {
+  .tagline { font-size: 15vw; white-space: normal; }
+  .tagline .line { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
