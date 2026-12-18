@@ -59,11 +59,25 @@ body {
 .site-body::before {
   content: "";
   position: absolute; left: 0; right: 0; top: 0;
-  height: clamp(280px, 34vw, 560px);
+  height: clamp(90px, 9vw, 180px);
   background: var(--edge);
-  /* pudar bertahap (kurva halus) supaya tidak ada pita atau tepi */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 10%, rgba(0,0,0,.62) 22%, rgba(0,0,0,.4) 38%, rgba(0,0,0,.2) 58%, rgba(0,0,0,.07) 80%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 10%, rgba(0,0,0,.62) 22%, rgba(0,0,0,.4) 38%, rgba(0,0,0,.2) 58%, rgba(0,0,0,.07) 80%, transparent 100%);
+  /* hanya penyambung dasar banner; sisa lime dibentuk oleh sapuan lengkung di ::after */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.7) 30%, rgba(0,0,0,.35) 60%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.7) 30%, rgba(0,0,0,.35) 60%, transparent 100%);
+  pointer-events: none;
+}
+/* sapuan lime melengkung: melanjutkan arc di banner ke arah kiri-bawah; tepinya lembut */
+.site-body::after {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0;
+  height: 85vw;
+  background: radial-gradient(ellipse 142vw 58vw at 111vw 60vw,
+    rgba(160, 240, 50, 0.34) 0%,
+    rgba(160, 240, 50, 0.26) 72%,
+    rgba(160, 240, 50, 0.12) 90%,
+    rgba(160, 240, 50, 0) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
   pointer-events: none;
 }
 
