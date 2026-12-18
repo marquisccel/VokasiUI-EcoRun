@@ -32,12 +32,6 @@
     });
   });
 
-  /* Kartu pilar: stagger masuk + tilt 3D saat hover */
-  /* Clip-path reveal: kartu terbuka dari bawah ke atas */
-  gsap.from("[data-card]", {
-    clipPath: "inset(100% 0% 0% 0% round 24px)", y: 50, duration: 1.1, ease: "power4.out", stagger: 0.15,
-    scrollTrigger: { trigger: ".pillars", start: "top 82%" }
-  });
 
   /* Clip-path reveal: panel lime membuka melingkar mengikuti scroll */
   gsap.fromTo("[data-clip-circle]",
@@ -47,18 +41,6 @@
       scrollTrigger: { trigger: ".statement", start: "top 85%", end: "top 25%", scrub: true }
     });
 
-  if (window.matchMedia("(hover: hover)").matches) {
-    document.querySelectorAll("[data-card]").forEach(function (card) {
-      var rx = gsap.quickTo(card, "rotationX", { duration: 0.4, ease: "power2.out" });
-      var ry = gsap.quickTo(card, "rotationY", { duration: 0.4, ease: "power2.out" });
-      card.addEventListener("mousemove", function (e) {
-        var r = card.getBoundingClientRect();
-        ry(((e.clientX - r.left) / r.width - 0.5) * 10);
-        rx(-((e.clientY - r.top) / r.height - 0.5) * 10);
-      });
-      card.addEventListener("mouseleave", function () { rx(0); ry(0); });
-    });
-  }
 
   /* Statement: kata menyala satu per satu mengikuti scroll */
   var st = document.querySelector("[data-words]");
