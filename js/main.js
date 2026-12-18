@@ -38,10 +38,19 @@
   });
 
   /* Kartu pilar: stagger masuk + tilt 3D saat hover */
+  /* Clip-path reveal: kartu terbuka dari bawah ke atas */
   gsap.from("[data-card]", {
-    y: 70, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.14,
+    clipPath: "inset(100% 0% 0% 0% round 24px)", y: 50, duration: 1.1, ease: "power4.out", stagger: 0.15,
     scrollTrigger: { trigger: ".pillars", start: "top 82%" }
   });
+
+  /* Clip-path reveal: panel lime membuka melingkar mengikuti scroll */
+  gsap.fromTo("[data-clip-circle]",
+    { clipPath: "circle(0% at 50% 50%)" },
+    {
+      clipPath: "circle(105% at 50% 50%)", ease: "none",
+      scrollTrigger: { trigger: ".statement", start: "top 85%", end: "top 25%", scrub: true }
+    });
 
   if (window.matchMedia("(hover: hover)").matches) {
     document.querySelectorAll("[data-card]").forEach(function (card) {

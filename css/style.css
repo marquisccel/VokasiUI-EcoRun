@@ -127,7 +127,16 @@ body {
 .card p { margin: 0; color: var(--soft); font-size: 1rem; }
 
 /* ---------- Statement ---------- */
-.statement { margin-top: clamp(80px, 12vw, 160px); }
+.statement { margin-top: clamp(80px, 12vw, 160px); position: relative; z-index: 1; }
+.statement__panel {
+  width: min(1240px, 100% - 24px);
+  margin-inline: auto;
+  padding: clamp(40px, 8vw, 110px) clamp(24px, 6vw, 90px);
+  border-radius: clamp(24px, 4vw, 44px);
+  background: var(--lime);
+  color: var(--blue-deep);
+  will-change: clip-path;
+}
 .statement__text {
   margin: 0;
   max-width: 980px;
@@ -136,7 +145,7 @@ body {
   line-height: 1.18;
   letter-spacing: -0.02em;
 }
-.statement__text .w { display: inline-block; opacity: 0.2; }
+.statement__text .w { display: inline-block; opacity: 0.22; }
 
 /* ---------- CTA ---------- */
 .cta { margin-top: clamp(64px, 9vw, 120px); text-align: center; }
