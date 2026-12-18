@@ -96,6 +96,11 @@ body {
 .tagline .line:nth-child(2) .line__inner { color: transparent; -webkit-text-stroke: clamp(1.5px, 0.25vw, 3px) var(--white); }
 .tagline b { color: var(--lime); -webkit-text-stroke: 0; }
 
+/* judul versi partikel: teks asli tetap ada (layout + aksesibilitas) tapi tak terlihat */
+.tagline { position: relative; }
+.tagline.has-canvas .line__inner { visibility: hidden; }
+.tagline__canvas { position: absolute; left: 0; top: 0; touch-action: pan-y; cursor: crosshair; }
+
 .intro__cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 64px); }
 .intro__cols p { margin: 0; font-size: clamp(1rem, 1.5vw, 1.15rem); color: var(--soft); }
 .intro strong { color: var(--white); }
