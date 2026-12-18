@@ -49,9 +49,10 @@ body {
 .site-body {
   position: relative;
   padding: clamp(72px, 11vw, 140px) 0 clamp(72px, 10vw, 130px);
+  /* mulai dari biru header yang sama, lalu perlahan dalam, tanpa lompatan warna */
   background:
-    radial-gradient(1200px 600px at 85% 0%, #1a2fff 0%, transparent 60%),
-    linear-gradient(180deg, var(--blue-dark) 0%, var(--blue-deep) 100%);
+    radial-gradient(900px 500px at 100% 100%, rgba(150, 255, 43, 0.16), transparent 70%),
+    linear-gradient(180deg, #1a2fff 0%, #1626e6 28%, #0f1bb8 62%, #0a1280 100%);
   overflow: hidden;
 }
 
@@ -65,8 +66,8 @@ body {
   opacity: 0.55;
 }
 .glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
-.glow--a { width: 520px; height: 520px; background: rgba(150, 255, 43, 0.22); left: -180px; top: 38%; }
-.glow--b { width: 620px; height: 620px; background: rgba(26, 47, 255, 0.55); right: -200px; bottom: 6%; }
+.glow--a { width: 520px; height: 520px; background: rgba(150, 255, 43, 0.14); left: -200px; top: 42%; }
+.glow--b { width: 620px; height: 620px; background: rgba(60, 90, 255, 0.45); right: -220px; top: 8%; }
 
 .eyebrow {
   display: inline-block;
@@ -173,7 +174,10 @@ body {
   overflow: hidden;
   padding: clamp(40px, 6vw, 80px) 20px 28px;
   text-align: center;
-  background: linear-gradient(180deg, var(--blue-deep) 0%, var(--blue) 55%, #6fe83a 160%);
+  /* lanjut dari dasar body (#0a1280), naik ke lime di tepi bawah seperti strip bawah header */
+  background:
+    radial-gradient(900px 420px at 0% 120%, rgba(150, 255, 43, 0.55), transparent 70%),
+    linear-gradient(180deg, #0a1280 0%, #1220d8 60%, #1a2fff 100%);
 }
 .site-footer__big {
   font-size: clamp(4rem, 22vw, 17rem);
