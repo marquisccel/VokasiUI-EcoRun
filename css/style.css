@@ -23,25 +23,12 @@ body {
 
 .container { width: min(1120px, 100% - 40px); margin-inline: auto; position: relative; z-index: 1; }
 
-/* ---------- Hero: banner memenuhi satu layar ---------- */
-.hero {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 100vh;
-  min-height: 100svh;
-  background: linear-gradient(180deg, #1a2fff 0%, #1c3cff 100%);
-  overflow: hidden;
-}
-/* layar portrait/kotak: tak perlu dipaksa penuh, banner tidak boleh dipotong */
-@media (max-aspect-ratio: 4/3) { .hero { min-height: 0; } }
+/* ---------- Hero: setinggi banner ---------- */
+.hero { background: #1a2fff; overflow: hidden; }
 
 .site-header { line-height: 0; overflow: hidden; }
 .site-header img {
   display: block; width: 100%; height: auto; will-change: transform;
-  /* tepi atas memudar ke biru hero, tanpa garis sambungan */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
-          mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
 }
 
 /* ---------- Body ---------- */
