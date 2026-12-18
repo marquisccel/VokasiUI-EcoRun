@@ -225,6 +225,10 @@
   });
   canvas.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") cur.x = cur.y = -9999; });
 
+  // dikendalikan dari timeline scroll (route marathon): judul larut lalu muncul lagi
+  window.addEventListener("tagline:hide", function () { if (revealed) startDissolve(); });
+  window.addEventListener("tagline:show", function () { reveal(); });
+
   // muncul saat judul masuk area pandang; larut hanya bila hilang lewat sisi BAWAH (scroll balik ke atas)
   new IntersectionObserver(function (entries) {
     var e = entries[0];
