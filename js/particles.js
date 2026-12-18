@@ -10,7 +10,7 @@
   if (!h1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var LINES = ["MAKE IT", "MATTER."];
-  var COLORS = ["#1a2fff", "#0a1280", "#6fd400"];
+  var COLORS = ["#1a2fff", "#0a1280"];
 
   var canvas = document.createElement("canvas");
   canvas.className = "tagline__canvas";
@@ -67,7 +67,7 @@
         var a = data[(y * W + x) * 4 + 3];
         if (a > 140) {
           var line = y < lh ? 0 : 1;
-          var c = line === 1 ? 1 : (Math.random() < 0.1 ? 2 : 0);
+          var c = line === 1 ? 1 : 0;
           tmp.push([x, y, c]);
         }
       }

@@ -10,14 +10,9 @@
 
   gsap.registerPlugin(ScrollTrigger);
 
-  /* Header: masuk + parallax halus saat scroll */
+  /* Header: masuk dengan zoom halus */
   var img = document.querySelector(".site-header img");
   gsap.from(img, { scale: 1.12, duration: 1.6, ease: "power3.out" });
-  gsap.to(img, {
-    yPercent: 8,
-    ease: "none",
-    scrollTrigger: { trigger: ".site-header", start: "top top", end: "bottom top", scrub: true }
-  });
 
   /* Tagline: tiap baris naik dari mask */
   gsap.from(".tagline .line__inner", {
