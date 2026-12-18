@@ -210,6 +210,8 @@ body {
 }
 /* layar sempit: judul dua baris agar tetap besar */
 @media (max-width: 600px) {
+  .intro__cols { text-align: justify; hyphens: auto; -webkit-hyphens: auto; gap: 1.2em; }
+  .intro__cols p { font-size: 0.95rem; line-height: 1.7; }
   .tagline { font-size: 15vw; white-space: normal; line-height: 0.92; }
   .tagline .line { display: block; }
 }
