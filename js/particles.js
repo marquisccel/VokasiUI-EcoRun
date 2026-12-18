@@ -58,7 +58,7 @@
 
     var gap = Math.max(3, Math.round(fs / 28));
     size = gap * 0.8;
-    radius = Math.min(Math.max(fs * 1.0, 110), 280);
+    radius = Math.min(Math.max(fs * 0.75, 90), 210);
     var data = o.getImageData(0, 0, W, H).data;
 
     var tmp = [];
@@ -102,14 +102,14 @@
       var d2 = dx * dx + dy * dy;
       if (d2 < R2 && d2 > 0.01) {
         var d = Math.sqrt(d2), f = (1 - d / radius);
-        var push = f * f * 9;                       // tolakan kuat di dekat kursor
-        var swirl = f * 1.6;                        // sedikit putaran supaya terurai organik
-        vx[i] += (dx / d) * push - (dy / d) * swirl + mouse.vx * f * 0.35 + (Math.random() - 0.5) * f * 2;
-        vy[i] += (dy / d) * push + (dx / d) * swirl + mouse.vy * f * 0.35 + (Math.random() - 0.5) * f * 2;
+        var push = f * f * 5;                       // tolakan kuat di dekat kursor
+        var swirl = f * 0.9;                        // sedikit putaran supaya terurai organik
+        vx[i] += (dx / d) * push - (dy / d) * swirl + mouse.vx * f * 0.18 + (Math.random() - 0.5) * f * 1;
+        vy[i] += (dy / d) * push + (dx / d) * swirl + mouse.vy * f * 0.18 + (Math.random() - 0.5) * f * 1;
       }
-      vx[i] += (tx - px[i]) * 0.038;               // balik pelan, jadi urai terlihat lama
-      vy[i] += (ty - py[i]) * 0.038;
-      vx[i] *= 0.9; vy[i] *= 0.9;
+      vx[i] += (tx - px[i]) * 0.05;               // balik pelan, jadi urai terlihat lama
+      vy[i] += (ty - py[i]) * 0.05;
+      vx[i] *= 0.88; vy[i] *= 0.88;
       px[i] += vx[i]; py[i] += vy[i];
     }
   }
@@ -139,7 +139,7 @@
   function start() { if (!running && n) { running = true; raf = requestAnimationFrame(loop); } }
 
   function burst() {
-    var s = radius * 0.24;
+    var s = radius * 0.17;
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, sp = (0.3 + Math.random()) * s;
       vx[i] += Math.cos(a) * sp;
