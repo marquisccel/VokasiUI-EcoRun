@@ -184,18 +184,18 @@ body {
 .js .route__dot { transform: scale(0.4); }
 .js .route__stop.is-on .route__dot { transform: scale(1); }
 .js .route__body { opacity: 0; transform: translateY(32px) scale(0.98); transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
-.js .route__stop.is-on .route__body { opacity: 1; transform: none; }
+.js .route__stop.is-card .route__body { opacity: 1; transform: none; }
 .js .route__km { opacity: 0; transition: opacity 1s ease; }
 .js .route__stop.is-on .route__km { opacity: 1; }
 .js .route__body p .w { opacity: 0; }
 .js .route__body strong { background-size: 0% 40%; transition: background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.6s; }
-.js .route__stop.is-on .route__body strong { background-size: 100% 40%; }
+.js .route__stop.is-card .route__body strong { background-size: 100% 40%; }
 .route__pix { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; pointer-events: none; z-index: 3; }
 
 /* desktop: satu panggung di-pin. Judul larut → garis piksel start terbentuk → pelari berlari ke finish */
-@media (min-width: 861px) {
+@media all {
   .site-body { padding-top: clamp(24px, 3vw, 52px); }
-  .js .intro { display: grid; align-content: start; }
+  .js .intro { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
   .js .intro .tagline, .js .intro .route { grid-area: 1 / 1; }
   .js .intro .tagline { align-self: start; }
   .tagline__canvas:not(.is-shown) { pointer-events: none; }
@@ -323,15 +323,18 @@ body {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
-  /* HP/tablet: slogan besar hampir selebar layar, teks polos tanpa garis rute */
+  /* HP/tablet: slogan besar hampir selebar layar; garis rute horizontal di atas, satu kartu teks berganti per checkpoint */
   .tagline { font-size: 26vw; white-space: normal; line-height: 0.92; }
   .tagline .line { display: block; }
-  .route { --pad: 0px; max-width: none; margin: clamp(28px, 7vw, 48px) 0 0; }
-  .route__track, .route__progress, .route__runner, .route__dot, .route__label, .route__km, .route__stop--finish { display: none !important; }
-  .route__stop { padding: 0 0 1.4em; }
-  .route__body { padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; overflow: visible; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .route__body::before { display: none; }
-  .route__body p { font-size: clamp(1rem, 4.2vw, 1.15rem); line-height: 1.7; }
+  .site-body { padding-top: 24px; }
+  .route { --dot: 26px; --cpad: 20px; margin: 13vw 0 0; min-height: 420px; }
+  .route__stop { width: 100%; left: 0; padding: calc(var(--dot) + 24px) 0 0; }
+  .route__stop--mid { left: 0; }
+  .route__stop--finish { width: var(--dot); left: auto; right: 0; padding: 0; min-height: 0; display: block; }
+  .route__stop--finish .route__body, .route__km { display: none; }
+  .route__body p { font-size: 0.97rem; line-height: 1.7; }
+  .route__sprite { transform: scale(0.62); }
+  .route__sprite.is-back { transform: scale(-0.62, 0.62); }
 }
 
 @media (prefers-reduced-motion: reduce) {

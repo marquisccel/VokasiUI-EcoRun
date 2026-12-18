@@ -55,7 +55,7 @@
 
     var state = { p: 0 };
     function render() {
-      var p = state.p, horiz = wide.matches, r = ((1 - p) * 100).toFixed(2) + "%";
+      var p = state.p, horiz = true, r = ((1 - p) * 100).toFixed(2) + "%";
       bar.style.clipPath = horiz ? "inset(0 " + r + " 0 0)" : "inset(0 0 " + r + " 0)";
       var len = horiz ? bar.offsetWidth : bar.offsetHeight;
       runner.style.transform = horiz ? "translateX(" + (p * len) + "px)" : "translateY(" + (p * len) + "px)";
@@ -120,35 +120,42 @@
       return s;
     });
 
-    function setStop(s, on) {
-      if (s.on === on) return;
-      s.on = on;
+    /* titik/penanda (tetap menyala setelah dilewati) */
+    function setDot(s, on) {
+      if (s.dotOn === on) return;
+      s.dotOn = on;
+      s.el.classList.toggle("is-on", on);
       if (on) {
-        s.el.classList.add("is-on");
-        if (s.words.length) gsap.fromTo(s.words, { opacity: 0, y: 16, filter: "blur(6px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.014, delay: 0.25, overwrite: true });
         if (s.kmNum && s.target > 0) gsap.to(s.counter, { v: s.target, duration: 1.5, ease: "power2.out",
           onUpdate: function () { s.kmNum.textContent = Math.round(s.counter.v); } });
         if (s.finish) { burst(s.el.querySelector(".route__dot")); spr.classList.add("is-cheer"); }
       } else {
-        s.el.classList.remove("is-on");
-        if (s.words.length) gsap.set(s.words, { opacity: 0, y: 16, filter: "blur(6px)", overwrite: true });
         gsap.killTweensOf(s.counter); s.counter.v = 0; if (s.kmNum) s.kmNum.textContent = "0";
         if (s.finish) spr.classList.remove("is-cheer");
       }
     }
+    /* kartu teks (di HP hanya satu kartu tampil pada satu waktu) */
+    function setText(s, on) {
+      if (s.textOn === on) return;
+      s.textOn = on;
+      s.el.classList.toggle("is-card", on);
+      if (!s.words.length) return;
+      if (on) gsap.fromTo(s.words, { opacity: 0, y: 16, filter: "blur(6px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.014, delay: 0.25, overwrite: true });
+      else gsap.set(s.words, { opacity: 0, y: 16, filter: "blur(6px)", overwrite: true });
+    }
+    function setStop(s, on) { setDot(s, on); setText(s, on); }
     function resetAll() {
       state.p = 0; lastLp = 0; render();
       stops.forEach(function (s) { setStop(s, false); });
     }
 
-    var mm = gsap.matchMedia();
-    mm.add("(min-width: 861px)", function () {
+    function buildStage(mobile) {
       var form = gsap.fromTo(track, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.5, ease: "steps(72)", paused: true });
       var formed = false;
       function lpOf(p) { return Math.min(1, Math.max(0, (p - 0.14) / 0.82)); }
       ScrollTrigger.create({
-        trigger: intro, start: "top 12%", end: "+=330%", pin: true, anticipatePin: 1,
+        trigger: intro, start: mobile ? "top 9%" : "top 12%", end: mobile ? "+=300%" : "+=330%", pin: true, anticipatePin: 1,
         onUpdate: function (self) {
           var p = self.progress, lp = lpOf(p), f = p >= 0.06;
           if (f !== formed) {
@@ -156,31 +163,29 @@
             route.classList.toggle("is-formed", f);
             window.__taglineHidden = f; window.dispatchEvent(new Event(f ? "tagline:hide" : "tagline:show"));
             if (f) form.play(); else form.reverse();
-            setStop(stops[0], f);
           }
           setP(lp);
           nudge(lp, self.direction);
-          if (stops[1]) setStop(stops[1], lp >= 0.5);
-          if (stops[2]) setStop(stops[2], lp >= 0.985);
+          setDot(stops[0], f);
+          if (stops[1]) setDot(stops[1], lp >= 0.5);
+          if (stops[2]) setDot(stops[2], lp >= 0.985);
+          if (mobile) {
+            setText(stops[0], f && lp < 0.5);              /* HP: kartu 1 lalu diganti kartu 2 */
+            if (stops[1]) setText(stops[1], lp >= 0.5);
+          } else {
+            setText(stops[0], f);
+            if (stops[1]) setText(stops[1], lp >= 0.5);
+          }
         }
       });
       return function () {
         form.kill(); gsap.set(track, { clearProps: "clipPath" });
         route.classList.remove("is-formed"); window.__taglineHidden = false; window.dispatchEvent(new Event("tagline:show")); resetAll();
       };
-    });
-    mm.add("(max-width: 860px)", function () {
-      /* HP: tanpa garis; paragraf muncul per kata saat masuk layar */
-      stops.forEach(function (s) {
-        if (s.finish) return;
-        ScrollTrigger.create({
-          trigger: s.el, start: "top 88%",
-          onEnter: function () { setStop(s, true); },
-          onLeaveBack: function () { setStop(s, false); }
-        });
-      });
-      return resetAll;
-    });
+    }
+    var mm = gsap.matchMedia();
+    mm.add("(min-width: 861px)", function () { return buildStage(false); });
+    mm.add("(max-width: 860px)", function () { return buildStage(true); });
 
     /* spotlight lime mengikuti kursor di kartu */
     route.querySelectorAll(".route__body").forEach(function (b) {
