@@ -21,7 +21,7 @@
   var n = 0, ox, oy, px, py, vx, vy, col;
   var groups = [];
   var visible = false, running = false, raf = 0, t = 0;
-  var mouse = { x: -9999, y: -9999 };
+  var mouse = { x: -9999, y: -9999, lx: -9999, ly: -9999, vx: 0, vy: 0 };
 
   function build() {
     var cs = getComputedStyle(h1);
@@ -58,7 +58,7 @@
 
     var gap = Math.max(3, Math.round(fs / 28));
     size = gap * 0.8;
-    radius = Math.min(Math.max(fs * 0.6, 70), 170);
+    radius = Math.min(Math.max(fs * 1.0, 110), 280);
     var data = o.getImageData(0, 0, W, H).data;
 
     var tmp = [];
@@ -102,12 +102,14 @@
       var d2 = dx * dx + dy * dy;
       if (d2 < R2 && d2 > 0.01) {
         var d = Math.sqrt(d2), f = (1 - d / radius);
-        f = f * f * 3.2;
-        vx[i] += (dx / d) * f; vy[i] += (dy / d) * f;
+        var push = f * f * 9;                       // tolakan kuat di dekat kursor
+        var swirl = f * 1.6;                        // sedikit putaran supaya terurai organik
+        vx[i] += (dx / d) * push - (dy / d) * swirl + mouse.vx * f * 0.35 + (Math.random() - 0.5) * f * 2;
+        vy[i] += (dy / d) * push + (dx / d) * swirl + mouse.vy * f * 0.35 + (Math.random() - 0.5) * f * 2;
       }
-      vx[i] += (tx - px[i]) * 0.055;
-      vy[i] += (ty - py[i]) * 0.055;
-      vx[i] *= 0.86; vy[i] *= 0.86;
+      vx[i] += (tx - px[i]) * 0.038;               // balik pelan, jadi urai terlihat lama
+      vy[i] += (ty - py[i]) * 0.038;
+      vx[i] *= 0.9; vy[i] *= 0.9;
       px[i] += vx[i]; py[i] += vy[i];
     }
   }
@@ -123,13 +125,21 @@
 
   function loop() {
     if (!visible) { running = false; return; }
+    // kecepatan kursor (dihaluskan) dipakai untuk "menyapu" partikel
+    if (mouse.x < -999 || mouse.lx < -999) {
+      mouse.vx = 0; mouse.vy = 0;
+    } else {
+      mouse.vx = Math.max(-40, Math.min(40, (mouse.x - mouse.lx) * 0.5 + mouse.vx * 0.5));
+      mouse.vy = Math.max(-40, Math.min(40, (mouse.y - mouse.ly) * 0.5 + mouse.vy * 0.5));
+    }
+    mouse.lx = mouse.x; mouse.ly = mouse.y;
     step(); draw();
     raf = requestAnimationFrame(loop);
   }
   function start() { if (!running && n) { running = true; raf = requestAnimationFrame(loop); } }
 
   function burst() {
-    var s = radius * 0.16;
+    var s = radius * 0.24;
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, sp = (0.3 + Math.random()) * s;
       vx[i] += Math.cos(a) * sp;
