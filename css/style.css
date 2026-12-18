@@ -28,11 +28,18 @@ body {
 .site-body .container { width: min(calc(100% - 15vw), 1700px); margin-left: 7.5vw; margin-right: auto; }
 
 /* ---------- Hero: setinggi banner ---------- */
-.hero { background: #1a2fff; overflow: hidden; }
+/* warna dasar hero = warna tepi bawah banner (putih → lime di kanan), sama persis dengan awal body */
+:root {
+  --edge: linear-gradient(90deg, #fff 0%, #fff 48%, #f4ffd0 58%, #e0fa94 68%, #cbf265 78%, #bcec45 90%, #bfef42 100%);
+}
+.hero { background: var(--edge); overflow: hidden; }
 
 .site-header { line-height: 0; overflow: hidden; }
 .site-header img {
   display: block; width: 100%; height: auto; will-change: transform;
+  /* tepi bawah gambar melebur ke warna dasar hero → tanpa garis potong, tekstur banner larut halus */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.6vw), transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 2.6vw), transparent 100%);
 }
 
 /* ---------- Body ---------- */
@@ -53,16 +60,17 @@ body {
   content: "";
   position: absolute; left: 0; right: 0; top: 0;
   height: clamp(280px, 34vw, 560px);
-  background: linear-gradient(90deg, #fff 0%, #fff 48%, #f4ffd0 58%, #e0fa94 68%, #cbf265 78%, #bcec45 90%, #bfef42 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 30%, rgba(0, 0, 0, 0.22) 65%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 30%, rgba(0, 0, 0, 0.22) 65%, transparent 100%);
+  background: var(--edge);
+  /* pudar bertahap (kurva halus) supaya tidak ada pita atau tepi */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 10%, rgba(0,0,0,.62) 22%, rgba(0,0,0,.4) 38%, rgba(0,0,0,.2) 58%, rgba(0,0,0,.07) 80%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.85) 10%, rgba(0,0,0,.62) 22%, rgba(0,0,0,.4) 38%, rgba(0,0,0,.2) 58%, rgba(0,0,0,.07) 80%, transparent 100%);
   pointer-events: none;
 }
 
 /* halftone seperti peta di header */
 .bg-dots {
   position: absolute; inset: 0;
-  background-image: radial-gradient(rgba(26, 47, 255, 0.35) 1.6px, transparent 2px);
+  background-image: radial-gradient(rgba(26, 47, 255, 0.28) 1.6px, transparent 2px);
   background-size: 22px 22px;
   -webkit-mask-image: radial-gradient(ellipse 60% 50% at 100% 20%, #000 0%, transparent 75%);
           mask-image: radial-gradient(ellipse 60% 50% at 100% 20%, #000 0%, transparent 75%);
