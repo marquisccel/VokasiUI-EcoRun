@@ -20,8 +20,8 @@
   function draw() {
     var W = marquee.clientWidth;
     var base = marquee.clientHeight;                 // tinggi strip teks
-    var fade = Math.round(Math.max(90, Math.min(170, W * 0.09))); // zona larut ke atas
-    var H = base + fade;
+    var H = base;                                    // piksel hanya di dalam strip, tidak menimpa teks banner
+    var ramp = H * 0.8;                              // rapat penuh di 80% bawah strip
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var g = W < 600 ? 8 : 10;                        // ukuran grid piksel
     var cell = g - 1.5;
@@ -36,17 +36,14 @@
     var rows = Math.ceil(H / g), cols = Math.ceil(W / g);
     for (var r = 0; r < rows; r++) {
       var y = r * g;
-      var t = y / fade;                              // 0 di puncak zona larut → 1 di strip teks
-      if (y >= fade) t = 1;
-      t = Math.min(1, Math.max(0, t));
+      var t = Math.min(1, y / ramp);                 // 0 di tepi atas strip → 1 di bawah
       for (var c = 0; c < cols; c++) {
         var x = c * g;
         var xr = x / W;                              // sisi kanan lebih pekat (sambung ke lime banner)
-        var p = Math.pow(t, 1.7) * (0.55 + 0.45 * xr);
-        if (y >= fade) p = 1;
+        var p = t >= 1 ? 1 : Math.pow(t, 1.5) * (0.6 + 0.4 * xr);
         var k = rnd(c, r);
         if (k < p) {
-          ctx.fillStyle = y >= fade ? (k < 0.5 ? "#9bff33" : "#aaff4d") : (k < 0.5 ? "#96ff2b" : "#b9ff6a");
+          ctx.fillStyle = t >= 1 ? (k < 0.5 ? "#9bff33" : "#aaff4d") : (k < 0.5 ? "#96ff2b" : "#b9ff6a");
           ctx.fillRect(x, y, cell, cell);
         }
       }
