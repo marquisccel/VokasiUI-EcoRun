@@ -68,6 +68,17 @@ body {
   background: linear-gradient(transparent 62%, var(--lime) 62% 92%, transparent 92%);
 }
 
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 28px 20px;
+  text-align: center;
+  color: #fff;
+  background: var(--blue);
+  border-top: 6px solid var(--lime);
+}
+.site-footer p { margin: 0; font-weight: 700; letter-spacing: 0.02em; }
+.site-footer .small { margin-top: 4px; font-size: 0.8rem; font-weight: 400; opacity: 0.8; }
+
 /* ---------- Button ---------- */
 .btn {
   display: inline-block;
