@@ -33,6 +33,10 @@
   });
 
 
+  /* posisi pin dihitung ulang setelah gambar dan font selesai dimuat (agar tetap benar saat reload di tengah halaman) */
+  window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
+
   /* Route marathon: satu panggung di-pin (desktop). Judul larut → garis piksel terbentuk → pelari hijau berlari ke finish → merayakan */
   var route = document.querySelector("[data-route]");
   if (route) {
@@ -144,7 +148,7 @@
       var formed = false;
       function lpOf(p) { return Math.min(1, Math.max(0, (p - 0.14) / 0.82)); }
       ScrollTrigger.create({
-        trigger: intro, start: "center center", end: "+=330%", pin: true, anticipatePin: 1,
+        trigger: intro, start: "top 12%", end: "+=330%", pin: true, anticipatePin: 1,
         onUpdate: function (self) {
           var p = self.progress, lp = lpOf(p), f = p >= 0.06;
           if (f !== formed) {

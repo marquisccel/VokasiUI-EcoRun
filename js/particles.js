@@ -237,7 +237,7 @@
     visible = e.isIntersecting;
     if (visible) reveal();
     else if (revealed && e.boundingClientRect.top > 0) startDissolve();
-  }, { threshold: 0.2, rootMargin: "0px 0px -25% 0px" }).observe(h1);
+  }, { threshold: 0.2, rootMargin: "0px" }).observe(h1);
 
   var rt;
   window.addEventListener("resize", function () {
