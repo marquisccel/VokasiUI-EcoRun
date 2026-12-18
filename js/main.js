@@ -170,18 +170,14 @@
       };
     });
     mm.add("(max-width: 860px)", function () {
-      ScrollTrigger.create({
-        trigger: route, start: "top 65%", end: "bottom 65%",
-        onUpdate: function (self) { setP(self.progress); nudge(self.progress, self.direction); }
-      });
+      /* HP: tanpa garis; paragraf muncul per kata saat masuk layar */
       stops.forEach(function (s) {
+        if (s.finish) return;
         ScrollTrigger.create({
-          trigger: s.el, start: "top 65%",
+          trigger: s.el, start: "top 88%",
           onEnter: function () { setStop(s, true); },
           onLeaveBack: function () { setStop(s, false); }
         });
-        if (s.kmEl) gsap.fromTo(s.kmEl, { yPercent: 14 }, { yPercent: -14, ease: "none",
-          scrollTrigger: { trigger: s.el, start: "top bottom", end: "bottom top", scrub: true } });
       });
       return resetAll;
     });

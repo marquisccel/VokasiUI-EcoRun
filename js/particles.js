@@ -36,7 +36,8 @@
     }
   }
 
-  function build() {
+  function build(again) {
+    if (!again) h1.style.height = "";   // ukur ulang dari tinggi alami
     var fs = parseFloat(getComputedStyle(h1).fontSize);
     W = h1.clientWidth;
     H = h1.clientHeight;
@@ -66,6 +67,12 @@
     var lh = H / LINES.length;
     var fit = Math.min(fs * (W / widest) * 0.99, lh * 1.02);   // pas lebar, jangan melebihi tinggi baris
     if (Math.abs(fit - fs) > 0.5) { fs = fit; setFont(fs); }
+
+    // dua baris: rapatkan tinggi judul ke ukuran huruf hasil fit (tanpa celah besar antar baris), lalu bangun ulang sekali
+    if (stacked && !again) {
+      var wantH = Math.round(LINES.length * fs * 0.98);
+      if (Math.abs(wantH - H) > 3) { h1.style.height = wantH + "px"; build(true); return; }
+    }
 
     // mode satu baris: "MAKE IT " biru, "MATTER." hijau
     var splitX = stacked ? 0 : o.measureText("MAKE IT ").width + o.measureText(LINES[0]).actualBoundingBoxLeft;
