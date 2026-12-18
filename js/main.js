@@ -33,6 +33,22 @@
   });
 
 
+  /* Route: garis start → checkpoint → finish digambar mengikuti scroll */
+  var route = document.querySelector("[data-route]");
+  if (route) {
+    gsap.fromTo(".route__progress", { scaleY: 0 }, {
+      scaleY: 1, ease: "none",
+      scrollTrigger: { trigger: route, start: "top 65%", end: "bottom 65%", scrub: 0.4 }
+    });
+    route.querySelectorAll("[data-stop]").forEach(function (stop) {
+      ScrollTrigger.create({
+        trigger: stop, start: "top 65%",
+        onEnter: function () { stop.classList.add("is-on"); },
+        onLeaveBack: function () { stop.classList.remove("is-on"); }
+      });
+    });
+  }
+
   /* Clip-path reveal: panel lime membuka melingkar mengikuti scroll */
   gsap.fromTo("[data-clip-circle]",
     { clipPath: "circle(0% at 50% 50%)" },
