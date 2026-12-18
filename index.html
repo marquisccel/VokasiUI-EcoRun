@@ -21,19 +21,29 @@
   </section>
 
   <main class="site-body">
-    <svg class="swoosh" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <svg class="swoosh" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="swooshFill" gradientUnits="userSpaceOnUse" x1="780" y1="0" x2="0" y2="0">
-          <stop offset="0" stop-color="#b9f23d" stop-opacity="0"/>
-          <stop offset="0.07" stop-color="#a8f02f" stop-opacity="0.95"/>
-          <stop offset="0.55" stop-color="#96ff2b" stop-opacity="0.8"/>
-          <stop offset="1" stop-color="#96ff2b" stop-opacity="0"/>
+        <!-- pudar ke bawah mengikuti kemiringan lengkung (skewY), tepi atas tetap tegas -->
+        <linearGradient id="swooshFade" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="222" gradientTransform="skewY(-9.2)">
+          <stop offset="0" stop-color="#a0f030" stop-opacity="0.95"/>
+          <stop offset="0.22" stop-color="#a6f236" stop-opacity="0.6"/>
+          <stop offset="0.5" stop-color="#b4f55a" stop-opacity="0.26"/>
+          <stop offset="0.78" stop-color="#c8f88a" stop-opacity="0.08"/>
+          <stop offset="1" stop-color="#d8fba8" stop-opacity="0"/>
         </linearGradient>
+        <!-- ujung kiri meruncing & ujung kanan muncul halus -->
+        <linearGradient id="swooshTaper" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+          <stop offset="0" stop-color="#000"/>
+          <stop offset="0.38" stop-color="#fff"/>
+          <stop offset="0.70" stop-color="#fff"/>
+          <stop offset="0.80" stop-color="#000"/>
+        </linearGradient>
+        <mask id="swooshMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="240">
+          <rect x="0" y="0" width="1000" height="240" fill="url(#swooshTaper)"/>
+        </mask>
       </defs>
-      <!-- pita utama: tebal di kanan, meruncing ke kiri -->
-      <path d="M 780 0 Q 400 58 0 156 Q 400 92 780 32 Z" fill="url(#swooshFill)"/>
-      <!-- garis tipis pendamping -->
-      <path d="M 790 62 Q 420 112 0 182" fill="none" stroke="url(#swooshFill)" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+      <path mask="url(#swooshMask)" fill="url(#swooshFade)"
+            d="M 782 13 C 560 75, 330 120, 0 140 L 0 218 C 330 198, 560 153, 782 91 Z"/>
     </svg>
     <div class="bg-dots" aria-hidden="true"></div>
     <div class="glow glow--a" aria-hidden="true"></div>
