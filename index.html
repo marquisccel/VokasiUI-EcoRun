@@ -7,8 +7,9 @@
   <meta name="description" content="Vokasi UI Eco Run 2027 — lari 5K &amp; 10K bertema Zero Plastic Waste di kampus Universitas Indonesia, 18 April 2027.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
@@ -16,39 +17,85 @@
     <img src="assets/header.webp" alt="Vokasi UI Eco Run 2027 — 18 April 2027, Universitas Indonesia" width="2000" height="835">
   </header>
 
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>Make It Matter</span><i></i><span>Zero Plastic Waste</span><i></i><span>5K &amp; 10K</span><i></i><span>18 April 2027</span><i></i>
+      <span>Make It Matter</span><i></i><span>Zero Plastic Waste</span><i></i><span>5K &amp; 10K</span><i></i><span>18 April 2027</span><i></i>
+    </div>
+  </div>
+
   <main class="site-body">
-    <div class="container">
-      <p class="eyebrow">Zero Plastic Waste &middot; 5K &amp; 10K</p>
+    <div class="bg-dots" aria-hidden="true"></div>
+    <div class="glow glow--a" aria-hidden="true"></div>
+    <div class="glow glow--b" aria-hidden="true"></div>
 
-      <h1 class="tagline">Make It <span>Matter</span></h1>
+    <section class="intro container">
+      <p class="eyebrow" data-reveal>Zero Plastic Waste &middot; 5K &amp; 10K</p>
+      <h1 class="tagline" aria-label="Make It Matter">
+        <span class="line"><span class="line__inner">Make It</span></span>
+        <span class="line"><span class="line__inner">Matter<b>.</b></span></span>
+      </h1>
 
-      <p>
-        <strong>Vokasi UI Eco Run</strong> adalah event lari yang bertanggung jawab atas sampah yang dihasilkannya.
-        Event ini menghadirkan kompetisi lari <strong>5K</strong> dan <strong>10K</strong> di lingkungan kampus UI
-        dengan kategori umum serta menyediakan podium dan prizepool untuk mewadahi peserta di event lari.
-      </p>
+      <div class="intro__cols">
+        <p data-reveal>
+          <strong>Vokasi UI Eco Run</strong> adalah event lari yang bertanggung jawab atas sampah yang dihasilkannya.
+          Event ini menghadirkan kompetisi lari <strong>5K</strong> dan <strong>10K</strong> di lingkungan kampus UI
+          dengan kategori umum serta menyediakan podium dan prizepool untuk mewadahi peserta di event lari.
+        </p>
+        <p data-reveal>
+          Dengan tema <strong>Zero Plastic Waste</strong>, kegiatan ini juga akan berfokus pada pengurangan penggunaan
+          plastik sekali pakai yang diwujudkan melalui berbagai upaya di sepanjang rute dan area acara. Sampah yang masih
+          dihasilkan akan dikelola bersama mitra pengelolaan sampah untuk didaur ulang, dan dipertanggungjawabkan melalui
+          laporan keberlanjutan (<em>sustainability report</em>) yang akan dipublikasikan.
+        </p>
+      </div>
+    </section>
 
-      <p>
-        Dengan tema <strong>Zero Plastic Waste</strong>, kegiatan ini juga akan berfokus pada pengurangan penggunaan
-        plastik sekali pakai yang diwujudkan melalui berbagai upaya di sepanjang rute dan area acara. Sampah yang masih
-        dihasilkan akan dikelola bersama mitra pengelolaan sampah untuk didaur ulang, dan dipertanggungjawabkan melalui
-        laporan keberlanjutan (<em>sustainability report</em>) yang akan dipublikasikan.
-      </p>
+    <section class="pillars container" aria-label="Highlight acara">
+      <article class="card" data-card>
+        <span class="card__no">01</span>
+        <h2>Lari 5K &amp; 10K</h2>
+        <p>Kompetisi lari di lingkungan kampus UI, kategori umum, lengkap dengan podium dan prizepool.</p>
+      </article>
+      <article class="card" data-card>
+        <span class="card__no">02</span>
+        <h2>Zero Plastic Waste</h2>
+        <p>Pengurangan plastik sekali pakai di sepanjang rute dan area acara.</p>
+      </article>
+      <article class="card" data-card>
+        <span class="card__no">03</span>
+        <h2>Sustainability Report</h2>
+        <p>Sampah dikelola bersama mitra daur ulang dan dipertanggungjawabkan lewat laporan yang dipublikasikan.</p>
+      </article>
+    </section>
 
-      <p>
-        Melalui tagline <strong>&ldquo;Make It Matter&rdquo;</strong>, kegiatan ini mengajak para peserta untuk menjadikan
+    <section class="statement container">
+      <p class="statement__text" data-words>
+        Melalui tagline &ldquo;Make It Matter&rdquo;, kegiatan ini mengajak para peserta untuk menjadikan
         setiap langkah berarti. Berlari bukan sekadar soal waktu dan jarak, melainkan juga tentang dampak positif yang
         peserta tinggalkan.
       </p>
+    </section>
 
-      <a class="btn" id="ticket-btn" href="#" target="_blank" rel="noopener">Beli Tiket</a>
-    </div>
+    <section class="cta container">
+      <p class="cta__date" data-reveal>18 April 2027 &middot; Universitas Indonesia</p>
+      <a class="btn" id="ticket-btn" href="#" target="_blank" rel="noopener" data-magnetic>
+        <span class="btn__label">Beli Tiket</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <p>Vokasi UI Eco Run 2027 &middot; Universitas Indonesia</p>
-    <p class="small">&copy; 2027 Vokasi UI Eco Run. All rights reserved.</p>
+    <div class="site-footer__big" aria-hidden="true">ECO RUN</div>
+    <div class="site-footer__meta">
+      <p>Vokasi UI Eco Run 2027 &middot; Universitas Indonesia</p>
+      <p class="small">&copy; 2027 Vokasi UI Eco Run. All rights reserved.</p>
+    </div>
   </footer>
 
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/vendor/ScrollTrigger.min.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
