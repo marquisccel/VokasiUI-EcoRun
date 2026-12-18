@@ -199,7 +199,9 @@
     scatter();                                  // siap berkumpul lagi saat muncul berikutnya
   }
 
+  var forcedHidden = !!window.__taglineHidden;   // true saat timeline rute sedang menyembunyikan judul
   function reveal() {
+    if (forcedHidden) return;
     if (dissolving) { dissolving = false; dis.fill(Infinity); }
     if (!revealed) { scatter(); revealed = true; }
     canvas.classList.add("is-shown");
@@ -226,8 +228,8 @@
   canvas.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") cur.x = cur.y = -9999; });
 
   // dikendalikan dari timeline scroll (route marathon): judul larut lalu muncul lagi
-  window.addEventListener("tagline:hide", function () { if (revealed) startDissolve(); });
-  window.addEventListener("tagline:show", function () { reveal(); });
+  window.addEventListener("tagline:hide", function () { forcedHidden = true; if (revealed) startDissolve(); });
+  window.addEventListener("tagline:show", function () { forcedHidden = false; reveal(); });
 
   // muncul saat judul masuk area pandang; larut hanya bila hilang lewat sisi BAWAH (scroll balik ke atas)
   new IntersectionObserver(function (entries) {

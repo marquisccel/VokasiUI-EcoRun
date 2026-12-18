@@ -42,22 +42,11 @@
     var runner = route.querySelector(".route__runner");
     var wide = window.matchMedia("(min-width: 861px)");
 
-    /* sprite pelari (pixel art): lari A, lari B, merayakan */
-    var SPR = {
-      a: ["......##....", ".....####...", ".....####...", "......##....", "....######..", "...##.##.##.", "..##..##..##", ".##...##....", "......##....", ".....####...", "....##..##..", "...##....##.", "..##......##"],
-      b: ["......##....", ".....####...", ".....####...", "......##....", ".....####...", "....##.##.#.", "....#..##..#", "....#..##...", "......##....", ".....####...", ".....#..#...", ".....#..##..", "....##...#.."],
-      c: ["#..........#", "##...##...##", ".##.####.##.", "..#.####.#..", "...#.##.#...", "....####....", ".....##.....", ".....##.....", ".....##.....", "....####....", "...##..##...", "...##..##...", "..###..###.."]
-    };
-    function sprite(rows, cls) {
-      var px = 5, rects = "";
-      rows.forEach(function (row, y) {
-        for (var x = 0; x < row.length; x++) if (row[x] === "#") rects += '<rect x="' + (x * px) + '" y="' + (y * px) + '" width="' + px + '" height="' + px + '"/>';
-      });
-      return '<svg class="rs ' + cls + '" viewBox="0 0 60 65" fill="#45c200" aria-hidden="true">' + rects + "</svg>";
-    }
+    /* ikon pelari: lari + merayakan */
     var spr = document.createElement("div");
     spr.className = "route__sprite";
-    spr.innerHTML = sprite(SPR.a, "rs--a") + sprite(SPR.b, "rs--b") + sprite(SPR.c, "rs--c");
+    spr.innerHTML = '<img class="rs rs--run" src="assets/runner-run.png" alt="" draggable="false">' +
+                    '<img class="rs rs--cheer" src="assets/runner-cheer.png" alt="" draggable="false">';
     runner.appendChild(spr);
 
     var state = { p: 0 };
@@ -161,7 +150,7 @@
           if (f !== formed) {
             formed = f;
             route.classList.toggle("is-formed", f);
-            window.dispatchEvent(new Event(f ? "tagline:hide" : "tagline:show"));
+            window.__taglineHidden = f; window.dispatchEvent(new Event(f ? "tagline:hide" : "tagline:show"));
             if (f) form.play(); else form.reverse();
             setStop(stops[0], f);
           }
@@ -173,7 +162,7 @@
       });
       return function () {
         form.kill(); gsap.set(track, { clearProps: "clipPath" });
-        route.classList.remove("is-formed"); window.dispatchEvent(new Event("tagline:show")); resetAll();
+        route.classList.remove("is-formed"); window.__taglineHidden = false; window.dispatchEvent(new Event("tagline:show")); resetAll();
       };
     });
     mm.add("(max-width: 860px)", function () {

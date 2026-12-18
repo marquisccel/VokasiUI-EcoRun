@@ -130,22 +130,19 @@ body {
   filter: drop-shadow(0 0 5px rgba(69, 194, 0, 0.5));
 }
 .route__runner {
-  position: absolute; left: calc(var(--dot) / 2 - 30px); top: calc(var(--cpad) + var(--dot) / 2 - 3px - 62px); width: 60px; height: 65px;
+  position: absolute; left: calc(var(--dot) / 2 - 48px); top: calc(var(--cpad) + var(--dot) / 2 - 3px - 86px); width: 96px; height: 88px;
   opacity: 0; pointer-events: none; will-change: transform; transition: opacity 0.5s ease; z-index: 3;
 }
 .route__runner.is-live { opacity: 1; }
-.route__sprite { position: relative; width: 60px; height: 65px; transform-origin: 50% 100%; filter: drop-shadow(0 0 7px rgba(150, 255, 43, 0.85)); transition: transform 0.18s ease; }
+.route__sprite { position: relative; width: 96px; height: 88px; transform-origin: 50% 100%; filter: drop-shadow(0 0 8px rgba(150, 255, 43, 0.85)); transition: transform 0.18s ease; }
 .route__sprite.is-back { transform: scaleX(-1); }
-.route__sprite svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: crispEdges; }
-.route__sprite .rs { opacity: 0; }
-.route__sprite .rs--b { opacity: 1; }
-.route__sprite.is-moving .rs--b { animation: stepOn 0.32s steps(1) infinite; }
-.route__sprite.is-moving .rs--a { animation: stepOff 0.32s steps(1) infinite; }
-@keyframes stepOn { 0% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes stepOff { 0% { opacity: 0; } 50% { opacity: 1; } }
-.route__sprite.is-cheer .rs { opacity: 0 !important; animation: none !important; }
-.route__sprite.is-cheer .rs--c { opacity: 1 !important; animation: cheerHop 0.7s ease-in-out infinite !important; }
-@keyframes cheerHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.route__sprite .rs { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; user-select: none; -webkit-user-drag: none; }
+.route__sprite .rs--cheer { opacity: 0; }
+.route__sprite.is-moving .rs--run { animation: runBob 0.34s ease-in-out infinite; }
+@keyframes runBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+.route__sprite.is-cheer .rs--run { opacity: 0; animation: none; }
+.route__sprite.is-cheer .rs--cheer { opacity: 1; animation: cheerHop 0.7s ease-in-out infinite; }
+@keyframes cheerHop { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.06); } }
 
 .route__stop { position: relative; padding-left: var(--pad); padding-bottom: clamp(48px, 8vw, 96px); }
 .route__stop--finish { padding-bottom: 0; min-height: var(--dot); --cpad: 0px; }
@@ -219,7 +216,7 @@ body {
     -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--px), transparent var(--px) calc(var(--px) + var(--gp)));
     mask: repeating-linear-gradient(90deg, #000 0 var(--px), transparent var(--px) calc(var(--px) + var(--gp)));
   }
-  .route__runner { left: calc(var(--dot) / 2 - 30px); top: calc(var(--dot) / 2 + 4px - 65px); }
+  .route__runner { left: calc(var(--dot) / 2 - 48px); top: calc(var(--dot) / 2 + 4px - 88px); }
   .route__stop { position: absolute; top: 0; width: 32%; padding: calc(var(--dot) + 28px) 0 0 0; }
   .route__stop:first-of-type, .route__stop { left: 0; }
   .route__stop--mid { left: 34%; }
