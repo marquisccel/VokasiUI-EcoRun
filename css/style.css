@@ -47,20 +47,22 @@ body {
 /* ---------- Marquee: lurus, biru menyatu dengan body, teks piksel putih & lime ---------- */
 .marquee {
   flex: none;
-  background: #1a2fff;
-  color: var(--white);
+  /* lime menyambung dari sudut kanan atas banner: pudar di atas, makin pekat ke bawah */
+  background: linear-gradient(180deg, #eefcc4 0%, #c8f95d 38%, #96ff2b 100%);
+  color: var(--blue);
   overflow: hidden;
   white-space: nowrap;
-  padding: 18px 0;
-  border-top: 3px solid var(--lime);
+  padding: 14px 0;
   position: relative;
   z-index: 3;
 }
+.marquee.is-pixel .marquee__track { display: none; }
+.marquee__canvas { display: block; will-change: transform; animation: pixel-marquee var(--dur, 30s) linear infinite; }
+@keyframes pixel-marquee { to { transform: translateX(calc(var(--shift, 50%) * -1)); } }
 .marquee__track { display: inline-flex; align-items: center; gap: 32px; padding-left: 32px; animation: marquee 30s linear infinite; }
 .marquee span { font-size: clamp(1rem, 2.4vw, 1.6rem); font-weight: 900; font-stretch: 112%; text-transform: uppercase; letter-spacing: 0.05em; }
-.marquee span:nth-of-type(even) { color: var(--lime); }
-.marquee i { width: 12px; height: 12px; background: var(--white); flex: none; opacity: 0.9; } /* kotak piksel */
-.marquee i:nth-of-type(even) { background: var(--lime); }
+.marquee span:nth-of-type(even) { color: var(--blue-dark); }
+.marquee i { width: 12px; height: 12px; background: var(--blue); flex: none; } /* fallback tanpa JS */
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* ---------- Body ---------- */
@@ -232,6 +234,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee__track, .btn { animation: none; }
+  .marquee__track, .marquee__canvas, .btn { animation: none; }
   html { scroll-behavior: auto; }
 }
