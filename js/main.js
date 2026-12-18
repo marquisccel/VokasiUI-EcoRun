@@ -33,25 +33,22 @@
   });
 
 
-  /* Route: garis start → checkpoint → finish; runner, hitung km, kata muncul, spotlight, confetti pixel */
+  /* Route marathon: garis piksel terisi mengikuti scroll (horizontal di desktop dan di-pin, vertikal di HP) */
   var route = document.querySelector("[data-route]");
   if (route) {
     var bar = route.querySelector(".route__progress");
     var runner = route.querySelector(".route__runner");
+    var wide = window.matchMedia("(min-width: 861px)");
     var state = { p: 0 };
     function render() {
-      var p = state.p;
-      bar.style.transform = "scaleY(" + p + ")";
-      var h = bar.offsetHeight;
-      runner.style.transform = "translateY(" + (p * h) + "px)";
+      var p = state.p, horiz = wide.matches, r = ((1 - p) * 100).toFixed(2) + "%";
+      bar.style.clipPath = horiz ? "inset(0 " + r + " 0 0)" : "inset(0 0 " + r + " 0)";
+      var len = horiz ? bar.offsetWidth : bar.offsetHeight;
+      runner.style.transform = horiz ? "translateX(" + (p * len) + "px)" : "translateY(" + (p * len) + "px)";
       runner.style.opacity = p > 0.003 && p < 0.985 ? 1 : 0;
     }
     var setP = gsap.quickTo(state, "p", { duration: 0.6, ease: "power3.out", onUpdate: render });
     render();
-    ScrollTrigger.create({
-      trigger: route, start: "top 65%", end: "bottom 65%",
-      onUpdate: function (self) { setP(self.progress); }
-    });
 
     /* pecah kata, tetap mempertahankan <strong>/<em> */
     function splitWords(el) {
@@ -78,42 +75,78 @@
         var d = document.createElement("span");
         d.className = "route__pix"; d.style.background = colors[n % colors.length];
         host.appendChild(d);
-        var a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 110;
+        var a = Math.random() * Math.PI * 2, rr = 50 + Math.random() * 110;
         gsap.fromTo(d, { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 }, {
-          x: Math.cos(a) * r, y: Math.sin(a) * r - 30, rotate: Math.random() * 360, scale: 0.4, opacity: 0,
+          x: Math.cos(a) * rr, y: Math.sin(a) * rr - 30, rotate: Math.random() * 360, scale: 0.4, opacity: 0,
           duration: 1 + Math.random() * 0.6, ease: "power3.out", onComplete: function () { this.targets()[0].remove(); }
         });
       }
     }
 
-    route.querySelectorAll("[data-stop]").forEach(function (stop) {
-      var words = splitWords(stop.querySelector("p") || document.createElement("p"));
-      var kmEl = stop.querySelector(".route__km");
-      var kmNum = kmEl ? kmEl.querySelector("b") : null;
-      var target = kmEl ? parseInt(kmEl.getAttribute("data-km"), 10) : 0;
-      var counter = { v: 0 };
-      if (kmNum) kmNum.textContent = "0";
+    var stops = Array.prototype.map.call(route.querySelectorAll("[data-stop]"), function (el) {
+      var kmEl = el.querySelector(".route__km");
+      var s = {
+        el: el, on: false, kmEl: kmEl, counter: { v: 0 },
+        words: splitWords(el.querySelector("p") || document.createElement("p")),
+        kmNum: kmEl ? kmEl.querySelector("b") : null,
+        target: kmEl ? parseInt(kmEl.getAttribute("data-km"), 10) : 0,
+        finish: el.classList.contains("route__stop--finish")
+      };
+      if (s.kmNum) s.kmNum.textContent = "0";
+      return s;
+    });
 
-      /* km raksasa bergeser pelan (parallax) */
-      if (kmEl) gsap.fromTo(kmEl, { yPercent: 14 }, { yPercent: -14, ease: "none",
-        scrollTrigger: { trigger: stop, start: "top bottom", end: "bottom top", scrub: true } });
+    function setStop(s, on) {
+      if (s.on === on) return;
+      s.on = on;
+      if (on) {
+        s.el.classList.add("is-on");
+        if (s.words.length) gsap.fromTo(s.words, { opacity: 0, y: 16, filter: "blur(6px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.014, delay: 0.25, overwrite: true });
+        if (s.kmNum && s.target > 0) gsap.to(s.counter, { v: s.target, duration: 1.5, ease: "power2.out",
+          onUpdate: function () { s.kmNum.textContent = Math.round(s.counter.v); } });
+        if (s.finish) burst(s.el.querySelector(".route__dot"));
+      } else {
+        s.el.classList.remove("is-on");
+        if (s.words.length) gsap.set(s.words, { opacity: 0, y: 16, filter: "blur(6px)", overwrite: true });
+        gsap.killTweensOf(s.counter); s.counter.v = 0; if (s.kmNum) s.kmNum.textContent = "0";
+      }
+    }
 
+    var mm = gsap.matchMedia();
+    mm.add("(min-width: 861px)", function () {
+      /* desktop: bagian di-pin, scroll vertikal menggerakkan runner ke kanan */
       ScrollTrigger.create({
-        trigger: stop, start: "top 65%",
-        onEnter: function () {
-          stop.classList.add("is-on");
-          if (words.length) gsap.fromTo(words, { opacity: 0, y: 16, filter: "blur(6px)" },
-            { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.014, delay: 0.25, overwrite: true });
-          if (kmNum && target > 0) gsap.to(counter, { v: target, duration: 1.5, ease: "power2.out",
-            onUpdate: function () { kmNum.textContent = Math.round(counter.v); } });
-          if (stop.classList.contains("route__stop--finish")) burst(stop.querySelector(".route__dot"));
-        },
-        onLeaveBack: function () {
-          stop.classList.remove("is-on");
-          if (words.length) gsap.set(words, { opacity: 0, y: 16, filter: "blur(6px)", overwrite: true });
-          counter.v = 0; if (kmNum) kmNum.textContent = "0";
+        trigger: route, start: "top 78%",
+        onEnter: function () { setStop(stops[0], true); },
+        onLeaveBack: function () { setStop(stops[0], false); }
+      });
+      ScrollTrigger.create({
+        trigger: route, start: "center 52%", end: "+=150%", pin: true, anticipatePin: 1,
+        onUpdate: function (self) {
+          setP(self.progress);
+          if (stops[1]) setStop(stops[1], self.progress >= 0.5);
+          if (stops[2]) setStop(stops[2], self.progress >= 0.98);
         }
       });
+      return function () { state.p = 0; render(); stops.forEach(function (s) { setStop(s, false); }); };
+    });
+    mm.add("(max-width: 860px)", function () {
+      /* HP: garis vertikal mengikuti scroll */
+      ScrollTrigger.create({
+        trigger: route, start: "top 65%", end: "bottom 65%",
+        onUpdate: function (self) { setP(self.progress); }
+      });
+      stops.forEach(function (s) {
+        ScrollTrigger.create({
+          trigger: s.el, start: "top 65%",
+          onEnter: function () { setStop(s, true); },
+          onLeaveBack: function () { setStop(s, false); }
+        });
+        if (s.kmEl) gsap.fromTo(s.kmEl, { yPercent: 14 }, { yPercent: -14, ease: "none",
+          scrollTrigger: { trigger: s.el, start: "top bottom", end: "bottom top", scrub: true } });
+      });
+      return function () { state.p = 0; render(); stops.forEach(function (s) { setStop(s, false); }); };
     });
 
     /* spotlight lime mengikuti kursor di kartu */
