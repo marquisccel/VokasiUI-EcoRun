@@ -10,7 +10,7 @@
   if (!h1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var LINES = ["MAKE IT", "MATTER."];
-  var COLORS = ["#ffffff", "#96ff2b", "#c9ff8a"];
+  var COLORS = ["#1a2fff", "#0a1280", "#6fd400"];
 
   var canvas = document.createElement("canvas");
   canvas.className = "tagline__canvas";
@@ -20,7 +20,7 @@
   var W = 0, H = 0, dpr = 1, size = 3, radius = 100;
   var n = 0, ox, oy, px, py, vx, vy, col;
   var groups = [];
-  var visible = false, running = false, raf = 0, t = 0;
+  var visible = false, revealed = false, running = false, raf = 0, t = 0;
   var mouse = { x: -9999, y: -9999, lx: -9999, ly: -9999, vx: 0, vy: 0 };
 
   function build() {
@@ -83,13 +83,14 @@
     var last = -1;
     for (var i = 0; i < n; i++) {
       ox[i] = tmp[i][0]; oy[i] = tmp[i][1]; col[i] = tmp[i][2];
-      px[i] = Math.random() * W; py[i] = Math.random() * H * 1.6 - H * 0.3; // mulai berhamburan
+      px[i] = ox[i] + (Math.random() - 0.5) * 220; py[i] = oy[i] + (Math.random() - 0.3) * 220; // mulai tersebar, lalu berkumpul pelan
       if (col[i] !== last) { groups.push({ c: col[i], start: i }); last = col[i]; }
     }
     for (var g = 0; g < groups.length; g++) groups[g].end = g + 1 < groups.length ? groups[g + 1].start : n;
 
     h1.classList.add("has-canvas");
     if (!canvas.parentNode) h1.appendChild(canvas);
+    if (revealed) canvas.classList.add("is-shown");
   }
 
   function step() {
@@ -160,8 +161,8 @@
 
   new IntersectionObserver(function (entries) {
     visible = entries[0].isIntersecting;
-    if (visible) start();
-  }, { threshold: 0.05 }).observe(h1);
+    if (visible) { revealed = true; canvas.classList.add("is-shown"); start(); }
+  }, { threshold: 0.2, rootMargin: "0px 0px -25% 0px" }).observe(h1);  // baru muncul setelah di-scroll
 
   var rt;
   window.addEventListener("resize", function () {
