@@ -41,11 +41,22 @@ body {
   padding: clamp(72px, 11vw, 140px) 0 clamp(72px, 10vw, 130px);
   /* putih, menyambung dari strip putih di dasar banner; semburat lime & biru sangat halus */
   background:
-    radial-gradient(900px 520px at 100% 0%, rgba(150, 255, 43, 0.20), transparent 70%),
     radial-gradient(800px 500px at 0% 100%, rgba(26, 47, 255, 0.07), transparent 70%),
     #fff;
   color: var(--ink);
   overflow: hidden;
+}
+
+/* sambungan dari dasar banner: warna persis tepi bawah banner (putih → lime di kanan),
+   lalu memudar ke bawah supaya tidak ada garis potong */
+.site-body::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0;
+  height: clamp(280px, 34vw, 560px);
+  background: linear-gradient(90deg, #fff 0%, #fff 48%, #f4ffd0 58%, #e0fa94 68%, #cbf265 78%, #bcec45 90%, #bfef42 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 30%, rgba(0, 0, 0, 0.22) 65%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 30%, rgba(0, 0, 0, 0.22) 65%, transparent 100%);
+  pointer-events: none;
 }
 
 /* halftone seperti peta di header */
@@ -63,11 +74,11 @@ body {
 
 .tagline {
   margin: 0 0 clamp(36px, 6vw, 72px);
-  font-size: clamp(2.4rem, 7.2vw, 9rem);
+  font-size: clamp(2.4rem, 8.2vw, 10.4rem);
   white-space: nowrap;
   font-weight: 900;
   font-stretch: 110%;
-  line-height: 0.92;
+  line-height: 1;
   letter-spacing: -0.03em;
   text-transform: uppercase;
   color: var(--blue);
@@ -215,7 +226,7 @@ body {
 }
 /* layar sempit: judul dua baris agar tetap besar */
 @media (max-width: 600px) {
-  .tagline { font-size: 15vw; white-space: normal; }
+  .tagline { font-size: 15vw; white-space: normal; line-height: 0.92; }
   .tagline .line { display: block; }
 }
 

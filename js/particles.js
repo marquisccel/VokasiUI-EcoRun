@@ -9,7 +9,7 @@
   var h1 = document.querySelector(".tagline");
   if (!h1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  var COLORS = ["#1a2fff", "#0a1280"];
+  var COLORS = ["#1a2fff", "#45c200"];
   var DISSOLVE_MS = 420;
 
   var canvas = document.createElement("canvas");
@@ -61,18 +61,19 @@
       if ("letterSpacing" in o) o.letterSpacing = (-0.03 * f) + "px";
     }
     setFont(fs);
-    var widest = Math.max.apply(null, LINES.map(function (l) { return o.measureText(l).width; }));
+    function inkW(l) { var m = o.measureText(l); return m.actualBoundingBoxRight + m.actualBoundingBoxLeft; }   // lebar tinta, tanpa celah huruf
+    var widest = Math.max.apply(null, LINES.map(inkW));
     var lh = H / LINES.length;
     var fit = Math.min(fs * (W / widest) * 0.99, lh * 1.02);   // pas lebar, jangan melebihi tinggi baris
     if (Math.abs(fit - fs) > 0.5) { fs = fit; setFont(fs); }
 
-    // mode satu baris: "MAKE IT " biru, "MATTER." biru tua
-    var splitX = stacked ? 0 : o.measureText("MAKE IT ").width;
+    // mode satu baris: "MAKE IT " biru, "MATTER." hijau
+    var splitX = stacked ? 0 : o.measureText("MAKE IT ").width + o.measureText(LINES[0]).actualBoundingBoxLeft;
 
     o.fillStyle = "#000";
     o.textBaseline = "alphabetic";
     LINES.forEach(function (line, i) {
-      o.fillText(line, 0, i * lh + lh / 2 + fs * 0.34);
+      o.fillText(line, o.measureText(line).actualBoundingBoxLeft, i * lh + lh / 2 + fs * 0.34);   // tepi kiri tinta tepat di x=0
     });
 
     var gap = Math.max(3, Math.round(fs / 28));
