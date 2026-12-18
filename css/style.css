@@ -109,8 +109,8 @@ body {
 }
 .tagline__canvas.is-shown { opacity: 1; filter: blur(0); }
 
-.intro__cols { display: grid; grid-template-columns: 1fr; gap: 1.6em; max-width: 62rem; margin-inline: auto; text-align: center; }
-.intro__cols p { margin: 0; font-size: clamp(1rem, 1.5vw, 1.15rem); color: var(--muted); }
+.intro__cols { display: grid; grid-template-columns: 1fr; gap: 1.6em; max-width: 76rem; margin-inline: auto; text-align: center; }
+.intro__cols p { margin: 0; line-height: 1.65; font-size: clamp(1.1rem, 1.9vw, 1.65rem); color: var(--muted); }
 .intro strong { color: var(--ink); }
 .intro em { color: var(--blue); font-style: normal; font-weight: 700; }
 
