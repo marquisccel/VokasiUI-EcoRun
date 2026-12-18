@@ -68,7 +68,7 @@ body {
   pointer-events: none;
 }
 /* garis lime melengkung: melanjutkan bulan sabit di banner ke arah kiri-bawah */
-.swoosh { position: absolute; left: 0; top: -6vw; width: 100%; height: 24vw; z-index: 1; pointer-events: none; overflow: visible; }
+.swoosh { position: absolute; left: 0; top: 0; width: 100%; height: 56vw; z-index: 1; pointer-events: none; overflow: visible; }
 
 /* halftone seperti peta di header */
 .bg-dots {
