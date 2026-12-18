@@ -1,0 +1,26 @@
+:root {
+  --blue: #1a2fff;
+  --blue-dark: #0f1fcc;
+  --lime: #96ff2b;
+  --yellow: #e8f21a;
+  --ink: #0b1233;
+  --muted: #3d4566;
+  --bg: #ffffff;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Header ---------- */
+.site-header { line-height: 0; background: var(--blue); }
+.site-header img { display: block; width: 100%; height: auto; }
