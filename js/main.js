@@ -112,7 +112,8 @@
       }
     }
 
-    var stops = Array.prototype.map.call(route.querySelectorAll("[data-stop]"), function (el) {
+    document.querySelectorAll(".route__body").forEach(function (b) { var s = document.createElement("i"); s.className = "route__specks"; s.setAttribute("aria-hidden", "true"); b.appendChild(s); });
+      var stops = Array.prototype.map.call(route.querySelectorAll("[data-stop]"), function (el) {
       var kmEl = el.querySelector(".route__km");
       var s = {
         el: el, on: false, kmEl: kmEl, counter: { v: 0 },
