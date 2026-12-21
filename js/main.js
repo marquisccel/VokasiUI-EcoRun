@@ -156,6 +156,38 @@
       stops.forEach(function (s) { setStop(s, false); });
     }
 
+    /* zoom masuk ke kepala pelari → latar berubah hijau (lanjut ke konten berikutnya) */
+    var diveEl = document.createElement("div");
+    diveEl.className = "dive"; diveEl.setAttribute("aria-hidden", "true");
+    document.body.appendChild(diveEl);
+    var head = { x: 0, y: 0, ox: 0, oy: 0, dirty: true };
+    function measureHead() {
+      var cheer = spr.querySelector(".rs--cheer"), prev = route.style.scale;
+      route.style.scale = "none";
+      var rr = route.getBoundingClientRect(), cr = cheer.getBoundingClientRect();
+      route.style.scale = prev;
+      head.x = cr.left + cr.width / 2 + bar.offsetWidth * (1 - state.p);
+      head.y = cr.top + cr.height * 0.2;
+      head.ox = head.x - rr.left; head.oy = head.y - rr.top;
+      route.style.transformOrigin = head.ox + "px " + head.oy + "px";
+      head.dirty = false;
+    }
+    function dive(d) {
+      if (d <= 0) {
+        if (route.style.scale) { route.style.scale = ""; route.style.opacity = ""; }
+        diveEl.style.visibility = "hidden"; head.dirty = true;
+        return;
+      }
+      if (head.dirty) measureHead();
+      route.style.scale = Math.exp(d * Math.log(22)).toFixed(3);
+      var r = Math.max(0, (d - 0.5) / 0.5);
+      var maxR = Math.hypot(window.innerWidth, window.innerHeight) * 1.05;
+      var rad = Math.pow(r, 1.5) * maxR;
+      diveEl.style.clipPath = "circle(" + rad.toFixed(1) + "px at " + head.x.toFixed(1) + "px " + head.y.toFixed(1) + "px)";
+      diveEl.style.visibility = rad > 0 ? "visible" : "hidden";
+    }
+    ScrollTrigger.addEventListener("refreshInit", function () { head.dirty = true; });
+
     function buildStage(mobile) {
       var form = gsap.fromTo(track, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "steps(72)", paused: true });
       var q = 0, p = 0, formed = false, pre, pin;
@@ -170,7 +202,8 @@
         form.progress(clamp((p - 0.03) / 0.09));
         var f = p >= 0.12;
         if (f !== formed) { formed = f; route.classList.toggle("is-formed", f); }
-        var lp = clamp((p - 0.12) / 0.86);
+        var lp = clamp((p - 0.12) / 0.60);
+        dive(clamp((p - 0.72) / 0.28));
         setP(lp);
         nudge(lp, dir);
         setDot(stops[0], f);
@@ -189,14 +222,14 @@
         onUpdate: function (self) { q = self.progress; apply(self.direction); }
       });
       pin = ScrollTrigger.create({
-        trigger: intro, start: mobile ? "top 9%" : "top 12%", end: mobile ? "+=300%" : "+=300%", pin: true, anticipatePin: 1,
+        trigger: intro, start: mobile ? "top 9%" : "top 12%", end: mobile ? "+=400%" : "+=430%", pin: true, anticipatePin: 1,
         onUpdate: function (self) { p = self.progress; apply(self.direction); }
       });
       function onRefresh() { apply(0); }
       ScrollTrigger.addEventListener("refresh", onRefresh);
       apply(0);
       return function () {
-        ScrollTrigger.removeEventListener("refresh", onRefresh);
+        ScrollTrigger.removeEventListener("refresh", onRefresh); dive(0);
         form.kill(); gsap.set(track, { clearProps: "clipPath" });
         route.classList.remove("is-formed"); window.__taglineV = 0; if (window.__taglineScrub) window.__taglineScrub(0); resetAll();
       };
@@ -204,6 +237,11 @@
     var mm = gsap.matchMedia();
     mm.add("(min-width: 861px)", function () { return buildStage(false); });
     mm.add("(max-width: 860px)", function () { return buildStage(true); });
+    /* overlay hijau memudar setelah panel statement masuk (dibuat setelah pin agar posisinya dihitung belakangan) */
+    ScrollTrigger.create({
+      trigger: ".statement", start: "top 45%", end: "top 6%", refreshPriority: -1,
+      onUpdate: function (self) { diveEl.style.opacity = (1 - self.progress).toFixed(3); }
+    });
 
     /* spotlight lime mengikuti kursor di kartu */
     route.querySelectorAll(".route__body").forEach(function (b) {

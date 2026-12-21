@@ -242,7 +242,9 @@ body {
 }
 
 /* ---------- Statement ---------- */
-.statement { margin-top: clamp(80px, 12vw, 160px); position: relative; z-index: 1; }
+.statement { margin-top: clamp(80px, 12vw, 160px); position: relative; z-index: 6; }
+.dive { position: fixed; inset: 0; z-index: 5; background: #96ff2b; pointer-events: none; visibility: hidden; }
+.route { will-change: scale; }
 .statement__panel {
   width: min(calc(100% - 15vw), 1700px);
   margin-left: 7.5vw;
