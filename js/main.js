@@ -158,13 +158,14 @@
 
     function buildStage(mobile) {
       var form = gsap.fromTo(track, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "steps(72)", paused: true });
-      var q = 0, p = 0, formed = false, pre, pin;
+      var q = 0, p = 0, formed = false, pre, pin, shiftPx = "";
       function clamp(v) { return Math.min(1, Math.max(0, v)); }
       /* urutan murni mengikuti scroll: judul larut piksel demi piksel (q) → halaman kosong → garis start terbentuk (p) → lari */
       function apply(dir) {
         if (pre) q = pre.progress;      /* selalu baca posisi terbaru dari kedua trigger (aman saat reload di tengah halaman) */
         if (pin) p = pin.progress;
-        intro.style.setProperty("--shift", (clamp(q) * Math.min(150, window.innerHeight * 0.11)).toFixed(1) + "px");
+        var sh = (clamp(q) * Math.min(150, window.innerHeight * 0.11)).toFixed(1);
+        if (sh !== shiftPx) { shiftPx = sh; for (var ci = 0; ci < intro.children.length; ci++) intro.children[ci].style.translate = "0 " + sh + "px"; }
         var v = 0;   /* slogan tetap ada; garis start terbentuk di bawahnya setelah header lewat */
         window.__taglineV = v;
         if (window.__taglineScrub) window.__taglineScrub(v);

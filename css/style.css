@@ -121,7 +121,6 @@ body {
   background: linear-gradient(180deg, var(--blue), #45c200);
   -webkit-mask: repeating-linear-gradient(180deg, #000 0 var(--px), transparent var(--px) calc(var(--px) + var(--gp)));
   mask: repeating-linear-gradient(180deg, #000 0 var(--px), transparent var(--px) calc(var(--px) + var(--gp)));
-  filter: drop-shadow(0 0 5px rgba(69, 194, 0, 0.5));
 }
 .route__runner {
   position: absolute; left: calc(var(--dot) / 2 - 48px); top: calc(var(--cpad) + var(--dot) / 2 - 3px - 86px); width: 96px; height: 88px;
@@ -170,12 +169,11 @@ body {
 .route__km i { font-style: normal; font-size: 0.14em; letter-spacing: 0.2em; font-weight: 800; color: rgba(26, 47, 255, 0.45); margin-left: 0.5em; }
 .route__stop--finish .route__km { top: -0.5em; }
 
-.route__stop { filter: drop-shadow(0 18px 26px rgba(26, 47, 255, 0.11)); }
 .route__body {
   --st: 4px;
   position: relative; z-index: 1; overflow: hidden; padding: var(--cpad);
   border-radius: 0; border: 0;
-  background: linear-gradient(180deg, rgba(26, 47, 255, 0.06), rgba(255, 255, 255, 0.94) 38%);
+  background: linear-gradient(180deg, #eef1ff, #fbfcff 45%);
   /* sudut bertangga ala pixel */
   clip-path: polygon(0 calc(var(--st) * 3), var(--st) calc(var(--st) * 3), var(--st) calc(var(--st) * 2), calc(var(--st) * 2) calc(var(--st) * 2), calc(var(--st) * 2) var(--st), calc(var(--st) * 3) var(--st), calc(var(--st) * 3) 0,
     calc(100% - var(--st) * 3) 0, calc(100% - var(--st) * 3) var(--st), calc(100% - var(--st) * 2) var(--st), calc(100% - var(--st) * 2) calc(var(--st) * 2), calc(100% - var(--st)) calc(var(--st) * 2), calc(100% - var(--st)) calc(var(--st) * 3), 100% calc(var(--st) * 3),
@@ -211,8 +209,7 @@ body {
 /* desktop: satu panggung di-pin. Judul larut → garis piksel start terbentuk → pelari berlari ke finish */
 @media all {
   .site-body { padding-top: clamp(24px, 3vw, 52px); }
-  /* saat menempel, konten turun perlahan (--shift diisi JS) sehingga berada di tengah layar; tampilan awal tidak berubah */
-  .js .intro > * { translate: 0 var(--shift, 0px); }
+  /* saat menempel, konten turun perlahan sehingga berada di tengah layar; tampilan awal tidak berubah */
   .tagline__canvas:not(.is-shown) { pointer-events: none; }
   .route {
     --cpad: clamp(22px, 2.2vw, 34px);
@@ -227,7 +224,7 @@ body {
     -webkit-mask-composite: source-in; mask-composite: intersect;
   }
   .route__track { background: linear-gradient(90deg, rgba(26, 47, 255, 0.22), rgba(69, 194, 0, 0.22)); }
-  .route__progress { background: linear-gradient(90deg, var(--blue), #45c200); filter: drop-shadow(0 0 6px rgba(69, 194, 0, 0.45)); }
+  .route__progress { background: linear-gradient(90deg, var(--blue), #45c200); }
   .route__runner { left: calc(var(--dot) / 2 - 48px); top: calc(var(--dot) / 2 + 4px - 88px); }
   .route__stop { position: absolute; top: 0; width: 32%; padding: calc(var(--dot) + 46px) 0 0 0; }
   .route__stop:first-of-type, .route__stop { left: 0; }
