@@ -151,35 +151,47 @@
     }
 
     function buildStage(mobile) {
-      var form = gsap.fromTo(track, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.5, ease: "steps(72)", paused: true });
-      var formed = false;
-      function lpOf(p) { return Math.min(1, Math.max(0, (p - 0.14) / 0.82)); }
-      ScrollTrigger.create({
-        trigger: intro, start: mobile ? "top 9%" : "top 12%", end: mobile ? "+=300%" : "+=330%", pin: true, anticipatePin: 1,
-        onUpdate: function (self) {
-          var p = self.progress, lp = lpOf(p), f = p >= 0.06;
-          if (f !== formed) {
-            formed = f;
-            route.classList.toggle("is-formed", f);
-            window.__taglineHidden = f; window.dispatchEvent(new Event(f ? "tagline:hide" : "tagline:show"));
-            if (f) form.play(); else form.reverse();
-          }
-          setP(lp);
-          nudge(lp, self.direction);
-          setDot(stops[0], f);
-          if (stops[1]) setDot(stops[1], lp >= 0.5);
-          if (stops[2]) setDot(stops[2], lp >= 0.985);
-          if (mobile) {
-            setText(stops[0], f && lp < 0.5);              /* HP: kartu 1 lalu diganti kartu 2 */
-            if (stops[1]) setText(stops[1], lp >= 0.5);
-          } else {
-            setText(stops[0], f);
-            if (stops[1]) setText(stops[1], lp >= 0.5);
+      var form = gsap.fromTo(track, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "steps(72)", paused: true });
+      var q = 0, p = 0, formed = false, titleGone = false, showTimer = null;
+      function clamp(v) { return Math.min(1, Math.max(0, v)); }
+      /* q = fase peralihan (sebelum pin): judul larut → garis terbentuk, mengikuti scroll. p = fase lari (saat pin). */
+      function apply(dir) {
+        var gone = q >= 0.2;
+        if (gone !== titleGone) {
+          titleGone = gone;
+          clearTimeout(showTimer);
+          if (gone) { window.__taglineHidden = true; window.dispatchEvent(new Event("tagline:hide")); }
+          else {   /* judul muncul lagi hanya setelah garis benar-benar hilang */
+            showTimer = setTimeout(function () { window.__taglineHidden = false; window.dispatchEvent(new Event("tagline:show")); }, 380);
           }
         }
+        form.progress(clamp((q - 0.2) / 0.5));
+        var f = q >= 0.72;
+        if (f !== formed) { formed = f; route.classList.toggle("is-formed", f); }
+        var lp = clamp((p - 0.03) / 0.94);
+        setP(lp);
+        nudge(lp, dir);
+        setDot(stops[0], f);
+        if (stops[1]) setDot(stops[1], f && lp >= 0.5);
+        if (stops[2]) setDot(stops[2], f && lp >= 0.985);
+        if (mobile) {
+          setText(stops[0], f && lp < 0.5);
+          if (stops[1]) setText(stops[1], f && lp >= 0.5);
+        } else {
+          setText(stops[0], f);
+          if (stops[1]) setText(stops[1], f && lp >= 0.5);
+        }
+      }
+      var pre = ScrollTrigger.create({
+        trigger: intro, start: mobile ? "top 55%" : "top 42%", end: mobile ? "top 9%" : "top 12%",
+        onUpdate: function (self) { q = self.progress; apply(self.direction); }
+      });
+      var pin = ScrollTrigger.create({
+        trigger: intro, start: mobile ? "top 9%" : "top 12%", end: mobile ? "+=300%" : "+=300%", pin: true, anticipatePin: 1,
+        onUpdate: function (self) { p = self.progress; apply(self.direction); }
       });
       return function () {
-        form.kill(); gsap.set(track, { clearProps: "clipPath" });
+        clearTimeout(showTimer); form.kill(); gsap.set(track, { clearProps: "clipPath" });
         route.classList.remove("is-formed"); window.__taglineHidden = false; window.dispatchEvent(new Event("tagline:show")); resetAll();
       };
     }
