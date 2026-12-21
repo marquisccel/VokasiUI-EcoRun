@@ -274,7 +274,12 @@ body {
 .statement__text .w { display: inline-block; opacity: 0; }
 
 /* ---------- CTA ---------- */
-.cta, .cta.container { max-width: none; width: 100%; margin: -14vh 0 0; padding: clamp(56px, 7vw, 96px) 20px clamp(96px, 11vw, 150px); text-align: center; background: var(--lime); position: relative; z-index: 6; overflow: hidden; }
+/* Pendaftaran: satu panggung dengan narasi; narasi memudar lalu bagian ini muncul (diatur JS lewat scroll) */
+.statement { flex-direction: column; justify-content: center; }
+.cta { width: 100%; padding: 56px 20px 80px; text-align: center; position: relative; z-index: 2; }
+.js .statement .cta { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20px 6vh; pointer-events: none; }
+.js .statement .cta .btn { pointer-events: none; }
+.js .statement.is-cta .cta .btn { pointer-events: auto; }
 .cta > *:not(.cta__fl) { position: relative; z-index: 1; }
 /* kotak piksel mengambang, jarang dan tak beraturan */
 .cta__fl { position: absolute; z-index: 0; left: var(--x); top: var(--y); width: var(--s); height: var(--s); pointer-events: none; background: var(--c); border: var(--b, 0) solid #5fc400; animation: flt var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
@@ -286,10 +291,10 @@ body {
 
 /* Tombol: aerodinamis, condong ke depan seperti pelari; hover = warna menyapu dari kiri ke kanan, bersih tanpa getar */
 .btn {
-  --lean: 28px;
+  --lean: 34px;
   position: relative; display: inline-flex; align-items: center; gap: 16px; overflow: hidden;
-  padding: 28px 88px;
-  font-family: inherit; font-size: clamp(1.1rem, 2vw, 1.35rem); font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
+  padding: 34px 112px;
+  font-family: inherit; font-size: clamp(1.2rem, 2.3vw, 1.6rem); font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
   color: #fff;
   background: linear-gradient(#fff, #fff) 0 0 / 0% 100% no-repeat, #0b1233;
   clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);

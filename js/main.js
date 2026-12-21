@@ -241,6 +241,27 @@
     });
   }
 
+  /* Bagian pendaftaran: beberapa kotak piksel mengambang, ditata jarang di sisi kiri/kanan (tengah dibiarkan lega) */
+  (function () {
+    var cta = document.querySelector(".cta");
+    if (!cta) return;
+    var L = "#e6ffbf", D = "#5fc400", N = "#0b1233", O = "transparent";
+    // [x%, y%, ukuran(px), warna, border, durasi(s), jeda(s), geser x(px), putar(deg)]
+    var spec = [
+      [5, 10, 26, L, 0, 7, 0, 6, 10], [14, 32, 10, D, 0, 5.5, -2, -4, -8], [3, 52, 16, O, "3px", 8, -4, 5, 12],
+      [11, 70, 30, D, 0, 9, -1, 8, -10], [21, 88, 12, L, 0, 6, -3, 4, 8],
+      [94, 8, 12, D, 0, 6.5, -2, -5, 10], [87, 28, 28, L, 0, 8.5, -5, -7, -12], [95, 48, 12, O, "3px", 7, -1, 4, 8],
+      [89, 66, 18, D, 0, 6, -3, 6, -10], [80, 90, 12, L, 0, 7.5, -4, -4, 12],
+      [38, 6, 8, L, 0, 5, -1, 3, 8], [62, 92, 8, N, 0, 6, -2, -3, -8], [27, 60, 6, N, 0, 7, -3, 3, 6]
+    ];
+    spec.forEach(function (s) {
+      var i = document.createElement("i");
+      i.className = "cta__fl"; i.setAttribute("aria-hidden", "true");
+      i.style.cssText = "--x:" + s[0] + "%;--y:" + s[1] + "%;--s:" + s[2] + "px;--c:" + s[3] + ";--b:" + s[4] + ";--d:" + s[5] + "s;--l:" + s[6] + "s;--dx:" + s[7] + "px;--r:" + s[8] + "deg;" + (s[3] === N ? "opacity:.55;" : "");
+      cta.appendChild(i);
+    });
+  })();
+
   /* Transisi hijau: begitu pelari tiba di finish dan scroll berlanjut, kotak piksel hijau memenuhi layar (overlay tetap);
      setelah penuh, bagian statement (latar hijau) menempel dan narasinya muncul otomatis di tengah */
   (function () {
@@ -288,34 +309,26 @@
     ScrollTrigger.addEventListener("refreshInit", pull);
     pull();
     ScrollTrigger.addEventListener("refresh", build);
-    // statement menempel: overlay dilepas (latarnya sudah hijau penuh), narasi muncul
-    ScrollTrigger.create({
-      trigger: sec, start: "top top", end: "+=110%", pin: true, anticipatePin: 1,
-      onEnter: function () { pinned = true; sec.classList.add("is-pinned"); show(); reveal.timeScale(1).play(); },
-      onLeaveBack: function () { pinned = false; sec.classList.remove("is-pinned"); show(); reveal.timeScale(2.5).reverse(); }
+    // satu panggung menempel: narasi tampil otomatis; lalu (mengikuti scroll) narasi memudar dan bagian pendaftaran muncul
+    var cta = sec.querySelector(".cta"), panel = sec.querySelector(".statement__panel");
+    var items = cta ? cta.querySelectorAll(".cta__title, .cta__line, .btn") : [], fl = cta ? cta.querySelectorAll(".cta__fl") : [];
+    gsap.set(items, { opacity: 0, y: 36 });
+    gsap.set(fl, { opacity: 0 });
+    var tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: sec, start: "top top", end: "+=120%", pin: true, anticipatePin: 1, scrub: 0.6,
+        onEnter: function () { pinned = true; sec.classList.add("is-pinned"); show(); reveal.timeScale(1).play(); },
+        onLeaveBack: function () { pinned = false; sec.classList.remove("is-pinned"); show(); reveal.timeScale(2.5).reverse(); },
+        onUpdate: function (self) { sec.classList.toggle("is-cta", self.progress > 0.62); }
+      }
     });
+    tl.to({}, { duration: 0.18 })                                                            // tahan: waktu membaca narasi
+      .to(panel, { opacity: 0, y: -60, duration: 0.3, ease: "power2.in" })                   // narasi naik & memudar
+      .to(items, { opacity: 1, y: 0, duration: 0.3, stagger: 0.09, ease: "power3.out" }, 0.42)
+      .fromTo(cta.querySelector(".btn"), { scale: 0.86 }, { scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 0.6)
+      .to(fl, { opacity: 1, duration: 0.3, stagger: 0.03 }, 0.55)
+      .to({}, { duration: 0.14 });                                                            // tahan: tombol terlihat jelas
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); });
-  })();
-
-  /* Bagian pendaftaran: beberapa kotak piksel mengambang, ditata jarang di sisi kiri/kanan (tengah dibiarkan lega) */
-  (function () {
-    var cta = document.querySelector(".cta");
-    if (!cta) return;
-    var L = "#e6ffbf", D = "#5fc400", N = "#0b1233", O = "transparent";
-    // [x%, y%, ukuran(px), warna, border, durasi(s), jeda(s), geser x(px), putar(deg)]
-    var spec = [
-      [5, 10, 26, L, 0, 7, 0, 6, 10], [14, 32, 10, D, 0, 5.5, -2, -4, -8], [3, 52, 16, O, "3px", 8, -4, 5, 12],
-      [11, 70, 30, D, 0, 9, -1, 8, -10], [21, 88, 12, L, 0, 6, -3, 4, 8],
-      [94, 8, 12, D, 0, 6.5, -2, -5, 10], [87, 28, 28, L, 0, 8.5, -5, -7, -12], [95, 48, 12, O, "3px", 7, -1, 4, 8],
-      [89, 66, 18, D, 0, 6, -3, 6, -10], [80, 90, 12, L, 0, 7.5, -4, -4, 12],
-      [38, 6, 8, L, 0, 5, -1, 3, 8], [62, 92, 8, N, 0, 6, -2, -3, -8], [27, 60, 6, N, 0, 7, -3, 3, 6]
-    ];
-    spec.forEach(function (s) {
-      var i = document.createElement("i");
-      i.className = "cta__fl"; i.setAttribute("aria-hidden", "true");
-      i.style.cssText = "--x:" + s[0] + "%;--y:" + s[1] + "%;--s:" + s[2] + "px;--c:" + s[3] + ";--b:" + s[4] + ";--d:" + s[5] + "s;--l:" + s[6] + "s;--dx:" + s[7] + "px;--r:" + s[8] + "deg;" + (s[3] === N ? "opacity:.55;" : "");
-      cta.appendChild(i);
-    });
   })();
 
   /* Tombol CTA magnetik */
@@ -330,8 +343,5 @@
     });
     btn.addEventListener("mouseleave", function () { bx(0); by(0); });
   }
-  gsap.from(".btn", {
-    scale: 0.6, opacity: 0, duration: 0.9, ease: "back.out(1.7)",
-    scrollTrigger: { trigger: ".btn", start: "top 92%", toggleActions: "play none none reverse" }
-  });
+
 })();
