@@ -170,10 +170,23 @@ body {
 .route__km i { font-style: normal; font-size: 0.14em; letter-spacing: 0.2em; font-weight: 800; color: rgba(26, 47, 255, 0.45); margin-left: 0.5em; }
 .route__stop--finish .route__km { top: -0.5em; }
 
+.route__stop { filter: drop-shadow(0 18px 26px rgba(26, 47, 255, 0.11)); }
 .route__body {
-  position: relative; z-index: 1; overflow: hidden; padding: var(--cpad);
-  border-radius: 28px; background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(26, 47, 255, 0.12);
-  box-shadow: 0 24px 60px rgba(26, 47, 255, 0.08); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  --st: 4px;
+  position: relative; z-index: 1; overflow: hidden; padding: calc(var(--cpad) + 6px) var(--cpad) var(--cpad);
+  border-radius: 0; border: 0;
+  background: linear-gradient(180deg, rgba(26, 47, 255, 0.06), rgba(255, 255, 255, 0.94) 38%);
+  /* sudut bertangga ala pixel */
+  clip-path: polygon(0 calc(var(--st) * 3), var(--st) calc(var(--st) * 3), var(--st) calc(var(--st) * 2), calc(var(--st) * 2) calc(var(--st) * 2), calc(var(--st) * 2) var(--st), calc(var(--st) * 3) var(--st), calc(var(--st) * 3) 0,
+    calc(100% - var(--st) * 3) 0, calc(100% - var(--st) * 3) var(--st), calc(100% - var(--st) * 2) var(--st), calc(100% - var(--st) * 2) calc(var(--st) * 2), calc(100% - var(--st)) calc(var(--st) * 2), calc(100% - var(--st)) calc(var(--st) * 3), 100% calc(var(--st) * 3),
+    100% calc(100% - var(--st) * 3), calc(100% - var(--st)) calc(100% - var(--st) * 3), calc(100% - var(--st)) calc(100% - var(--st) * 2), calc(100% - var(--st) * 2) calc(100% - var(--st) * 2), calc(100% - var(--st) * 2) calc(100% - var(--st)), calc(100% - var(--st) * 3) calc(100% - var(--st)), calc(100% - var(--st) * 3) 100%,
+    calc(var(--st) * 3) 100%, calc(var(--st) * 3) calc(100% - var(--st)), calc(var(--st) * 2) calc(100% - var(--st)), calc(var(--st) * 2) calc(100% - var(--st) * 2), var(--st) calc(100% - var(--st) * 2), var(--st) calc(100% - var(--st) * 3), 0 calc(100% - var(--st) * 3));
+}
+/* strip piksel biru→hijau di tepi atas kartu */
+.route__body::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; pointer-events: none;
+  background: linear-gradient(90deg, var(--blue), #45c200);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
 }
 .route__body::before {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s;
@@ -183,13 +196,18 @@ body {
 .route__stop--finish .route__body { background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .route__stop--finish .route__body::before { display: none; }
 .route__label { position: absolute; top: calc(var(--dot) + 12px); left: calc(var(--dot) / 2); transform: translateX(-50%); white-space: nowrap; margin: 0; padding: 0 0 0 0.22em; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue); }
+.route__label::after {
+  content: ""; position: absolute; left: 50%; top: calc(100% + 5px); width: 6px; height: 16px; margin-left: -3px;
+  background: repeating-linear-gradient(180deg, var(--blue) 0 4px, transparent 4px 6px);
+}
+.route__stop--finish .route__label::after { display: none; }
 .route__stop--finish .route__label { color: var(--ink); left: auto; right: calc(var(--dot) / 2); transform: translateX(50%); }
 .route__stop--mid .route__label { left: 50%; }
 .route__stop--finish .route__body { display: none; }
 .js .route__label { opacity: 0; transition: opacity 0.5s ease 0.15s; }
 .js .route__stop.is-card .route__label, .js .route__stop--finish.is-on .route__label { opacity: 1; }
 .route__body p { position: relative; margin: 0; font-family: "Plus Jakarta Sans", "Archivo", system-ui, sans-serif; line-height: 1.75; font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--muted); }
-.route__body strong { background: linear-gradient(rgba(150, 255, 43, 0.55), rgba(150, 255, 43, 0.55)) 0 90% / 100% 40% no-repeat; }
+.route__body strong { padding: 0.04em 0.26em; margin: 0 -0.02em; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: linear-gradient(#96ff2b, #96ff2b) 0 50% / 100% 100% no-repeat; }
 
 .route .w { display: inline-block; }
 .js .route__body { opacity: 0; transform: translateY(32px) scale(0.98); transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -197,8 +215,8 @@ body {
 .js .route__km { opacity: 0; transition: opacity 1s ease; }
 .js .route__stop.is-on .route__km { opacity: 1; }
 .js .route__body p .w { opacity: 0; }
-.js .route__body strong { background-size: 0% 40%; transition: background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.6s; }
-.js .route__stop.is-card .route__body strong { background-size: 100% 40%; }
+.js .route__body strong { background-size: 0% 100%; transition: background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.6s; }
+.js .route__stop.is-card .route__body strong { background-size: 100% 100%; }
 .route__pix { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; pointer-events: none; z-index: 3; }
 
 /* desktop: satu panggung di-pin. Judul larut → garis piksel start terbentuk → pelari berlari ke finish */
