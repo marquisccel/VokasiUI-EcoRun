@@ -218,15 +218,16 @@
     });
   }
 
-  /* Statement: layar terisi piksel hijau mengikuti scroll, setelah penuh narasi muncul di tengah */
+  /* Transisi hijau: begitu pelari tiba di finish dan scroll berlanjut, kotak piksel hijau memenuhi layar (overlay tetap);
+     setelah penuh, bagian statement (latar hijau) menempel dan narasinya muncul otomatis di tengah */
   (function () {
-    var sec = document.querySelector(".statement"), cv = sec && sec.querySelector(".statement__fill");
-    var st = document.querySelector("[data-words]");
-    if (!sec || !cv || !st) return;
-    var ctx = cv.getContext("2d"), cell, cols, rows, thr, W, H, prog = 0, FILL = 0.62;
+    var sec = document.querySelector(".statement"), cv = document.querySelector(".statement__fill");
+    var intro = document.querySelector(".intro"), st = document.querySelector("[data-words]");
+    if (!sec || !cv || !st || !intro) return;
+    var ctx = cv.getContext("2d"), cell, cols, rows, thr, W, H, prog = 0;
 
     function build() {
-      W = cv.width = sec.clientWidth; H = cv.height = sec.clientHeight;
+      W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
       cell = Math.max(24, Math.round(W / (W < 700 ? 12 : 30)));
       cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
       thr = new Float32Array(cols * rows);
@@ -236,10 +237,10 @@
     }
     function draw() {
       ctx.clearRect(0, 0, W, H);
-      if (prog >= 1) { ctx.fillStyle = "#96ff2b"; ctx.fillRect(0, 0, W, H); return; }
       ctx.fillStyle = "#96ff2b";
+      if (prog >= 1) { ctx.fillRect(0, 0, W, H); return; }
       for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
-        var k = Math.min(1, Math.max(0, (prog - thr[y * cols + x]) / 0.12));   // tiap kotak membesar cepat setelah gilirannya
+        var k = Math.min(1, Math.max(0, (prog - thr[y * cols + x]) / 0.12));
         if (k <= 0) continue;
         var s = cell * k, o = (cell - s) / 2;
         ctx.fillRect(x * cell + o, y * cell + o, s + 0.6, s + 0.6);
@@ -250,21 +251,30 @@
     st.setAttribute("aria-label", words.join(" "));
     st.innerHTML = words.map(function (w) { return '<span class="w" aria-hidden="true">' + w + "</span>"; }).join(" ");
     var ws = st.querySelectorAll(".w");
+    gsap.set(ws, { y: 14 });
+    var reveal = gsap.to(ws, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.045, paused: true });
 
     build();
-    // narasi tidak ikut scroll: muncul otomatis begitu layar penuh hijau, hilang lagi bila scroll kembali
-    var reveal = gsap.to(ws, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.045, paused: true });
-    gsap.set(ws, { y: 14 });
-    var shown = false;
+    var pinned = false;
+    function show() { cv.style.display = (prog > 0 && !pinned) ? "block" : "none"; }
+
+    // isi piksel: dari saat intro selesai di-pin (pelari di finish) sampai statement menyentuh puncak layar
     ScrollTrigger.create({
-      trigger: sec, start: "top top", end: "+=170%", pin: true, anticipatePin: 1,
+      trigger: sec,
+      start: function () { return "top " + Math.min(window.innerHeight, Math.round(window.innerHeight * 0.02 + intro.offsetHeight)) + "px"; },
+      end: "top top",
       onRefresh: function () { build(); },
       onUpdate: function (self) {
-        var q = Math.min(1, self.progress / FILL);
+        var q = Math.min(1, Math.max(0, self.progress));
         if (q !== prog) { prog = q; draw(); }
-        var full = q >= 1;
-        if (full !== shown) { shown = full; full ? reveal.timeScale(1).play() : reveal.timeScale(2.5).reverse(); }
+        show();
       }
+    });
+    // statement menempel: overlay dilepas (latarnya sudah hijau penuh), narasi muncul
+    ScrollTrigger.create({
+      trigger: sec, start: "top top", end: "+=110%", pin: true, anticipatePin: 1,
+      onEnter: function () { pinned = true; sec.classList.add("is-pinned"); show(); reveal.timeScale(1).play(); },
+      onLeaveBack: function () { pinned = false; sec.classList.remove("is-pinned"); show(); reveal.timeScale(2.5).reverse(); }
     });
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); });
   })();
