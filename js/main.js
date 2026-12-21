@@ -275,27 +275,25 @@
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); });
   })();
 
-  /* Bagian pendaftaran: tepi bawah berpola piksel rapi (dithering teratur) yang memudar ke atas */
+  /* Bagian pendaftaran: beberapa kotak piksel mengambang, ditata jarang di sisi kiri/kanan (tengah dibiarkan lega) */
   (function () {
-    var cta = document.querySelector(".cta"), cv = cta && cta.querySelector(".cta__pix");
-    if (!cv) return;
-    var ctx = cv.getContext("2d"), BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-    function paint() {
-      var W = cv.width = cta.clientWidth, H = cv.height = cta.clientHeight, cell = W < 700 ? 20 : 28, rows = 4;
-      ctx.clearRect(0, 0, W, H);
-      var cols = Math.ceil(W / cell), x0 = Math.round((W - cols * cell) / 2);
-      for (var r = 0; r < rows; r++) {
-        var y = H - (r + 1) * cell, keep = 1 - r / rows;   // makin ke atas makin jarang
-        for (var x = 0; x < cols; x++) {
-          if ((BAYER[(r % 4) * 4 + (x % 4)] + 0.5) / 16 < keep) {
-            ctx.fillStyle = (x + r) % 2 ? "#b4ff5c" : "#86e61f";
-            ctx.fillRect(x0 + x * cell + 2, y + 2, cell - 4, cell - 4);
-          }
-        }
-      }
-    }
-    paint();
-    ScrollTrigger.addEventListener("refresh", paint);
+    var cta = document.querySelector(".cta");
+    if (!cta) return;
+    var L = "#e6ffbf", D = "#5fc400", N = "#0b1233", O = "transparent";
+    // [x%, y%, ukuran(px), warna, border, durasi(s), jeda(s), geser x(px), putar(deg)]
+    var spec = [
+      [5, 10, 26, L, 0, 7, 0, 6, 10], [14, 32, 10, D, 0, 5.5, -2, -4, -8], [3, 52, 16, O, "3px", 8, -4, 5, 12],
+      [11, 70, 30, D, 0, 9, -1, 8, -10], [21, 88, 12, L, 0, 6, -3, 4, 8],
+      [94, 8, 12, D, 0, 6.5, -2, -5, 10], [87, 28, 28, L, 0, 8.5, -5, -7, -12], [95, 48, 12, O, "3px", 7, -1, 4, 8],
+      [89, 66, 18, D, 0, 6, -3, 6, -10], [80, 90, 12, L, 0, 7.5, -4, -4, 12],
+      [38, 6, 8, L, 0, 5, -1, 3, 8], [62, 92, 8, N, 0, 6, -2, -3, -8], [27, 60, 6, N, 0, 7, -3, 3, 6]
+    ];
+    spec.forEach(function (s) {
+      var i = document.createElement("i");
+      i.className = "cta__fl"; i.setAttribute("aria-hidden", "true");
+      i.style.cssText = "--x:" + s[0] + "%;--y:" + s[1] + "%;--s:" + s[2] + "px;--c:" + s[3] + ";--b:" + s[4] + ";--d:" + s[5] + "s;--l:" + s[6] + "s;--dx:" + s[7] + "px;--r:" + s[8] + "deg;" + (s[3] === N ? "opacity:.55;" : "");
+      cta.appendChild(i);
+    });
   })();
 
   /* Tombol CTA magnetik */

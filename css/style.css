@@ -274,9 +274,12 @@ body {
 .statement__text .w { display: inline-block; opacity: 0; }
 
 /* ---------- CTA ---------- */
-.cta, .cta.container { max-width: none; width: 100%; margin: -14vh 0 0; padding: clamp(56px, 7vw, 96px) 20px clamp(120px, 13vw, 180px); text-align: center; background: var(--lime); position: relative; z-index: 6; overflow: hidden; }
-.cta > *:not(.cta__pix) { position: relative; z-index: 1; }
-.cta__pix { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.cta, .cta.container { max-width: none; width: 100%; margin: -14vh 0 0; padding: clamp(56px, 7vw, 96px) 20px clamp(96px, 11vw, 150px); text-align: center; background: var(--lime); position: relative; z-index: 6; overflow: hidden; }
+.cta > *:not(.cta__fl) { position: relative; z-index: 1; }
+/* kotak piksel mengambang, jarang dan tak beraturan */
+.cta__fl { position: absolute; z-index: 0; left: var(--x); top: var(--y); width: var(--s); height: var(--s); pointer-events: none; background: var(--c); border: var(--b, 0) solid #5fc400; animation: flt var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
+@keyframes flt { from { transform: translate(0, 6px) rotate(0deg); } to { transform: translate(var(--dx, 4px), -14px) rotate(var(--r, 8deg)); } }
+@media (prefers-reduced-motion: reduce) { .cta__fl { animation: none; } }
 .cta__title { margin: 0; font-family: "Archivo", system-ui, sans-serif; font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.01em; color: var(--blue-deep); }
 .cta__line { position: relative; width: min(100%, 1000px); height: 5px; margin: clamp(22px, 3vw, 34px) auto clamp(36px, 4.5vw, 52px); background: var(--blue-deep); }
 .cta__line::after { content: ""; position: absolute; left: 50%; top: 100%; width: 22px; height: 22px; background: var(--lime); border-right: 5px solid var(--blue-deep); border-bottom: 5px solid var(--blue-deep); transform: translate(-50%, -14px) rotate(45deg); }
