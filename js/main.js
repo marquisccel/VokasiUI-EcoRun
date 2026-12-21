@@ -15,6 +15,28 @@
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   window.scrollTo(0, 0);
 
+  /* Scroll halus (inersia) untuk mouse/trackpad: semua efek berbasis scroll ikut mengalir, ke bawah maupun ke atas.
+     Layar sentuh dan keyboard tetap memakai scroll bawaan browser. */
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var target = window.scrollY, current = target, gliding = false;
+    var maxScroll = function () { return Math.max(0, document.documentElement.scrollHeight - window.innerHeight); };
+    window.addEventListener("wheel", function (e) {
+      if (e.ctrlKey || e.defaultPrevented) return;   // zoom / event yang sudah ditangani
+      e.preventDefault();
+      var d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+      if (!gliding) { target = current = window.scrollY; }
+      target = Math.min(maxScroll(), Math.max(0, target + d));
+      gliding = true;
+    }, { passive: false });
+    window.addEventListener("scroll", function () { if (!gliding) { target = current = window.scrollY; } }, { passive: true });   // scrollbar/keyboard/anchor
+    gsap.ticker.add(function () {
+      if (!gliding) return;
+      current += (target - current) * 0.11;
+      if (Math.abs(target - current) < 0.4) { current = target; gliding = false; }
+      window.scrollTo({ top: current, left: 0, behavior: "instant" });
+    });
+  }
+
   /* Header: masuk dengan zoom halus */
   var img = document.querySelector(".site-header img");
   gsap.from(img, { scale: 1.12, duration: 1.6, ease: "power3.out" });
@@ -26,14 +48,14 @@
     duration: 1.1,
     ease: "power4.out",
     stagger: 0.14,
-    scrollTrigger: { trigger: ".tagline", start: "top 85%" }
+    scrollTrigger: { trigger: ".tagline", start: "top 85%", toggleActions: "play none none reverse" }
   });
 
   /* Reveal umum */
   gsap.utils.toArray("[data-reveal]").forEach(function (el) {
     gsap.from(el, {
-      y: 40, opacity: 0, duration: 0.9, ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 88%" }
+      y: 40, opacity: 0, duration: 1, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none reverse" }
     });
   });
 
@@ -310,6 +332,6 @@
   }
   gsap.from(".btn", {
     scale: 0.6, opacity: 0, duration: 0.9, ease: "back.out(1.7)",
-    scrollTrigger: { trigger: ".btn", start: "top 92%" }
+    scrollTrigger: { trigger: ".btn", start: "top 92%", toggleActions: "play none none reverse" }
   });
 })();
