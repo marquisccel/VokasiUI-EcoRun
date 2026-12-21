@@ -164,7 +164,7 @@
       function apply(dir) {
         if (pre) q = pre.progress;      /* selalu baca posisi terbaru dari kedua trigger (aman saat reload di tengah halaman) */
         if (pin) p = pin.progress;
-        var v = clamp(q / 0.8);
+        var v = 0;   /* slogan tetap ada; garis start terbentuk di bawahnya setelah header lewat */
         window.__taglineV = v;
         if (window.__taglineScrub) window.__taglineScrub(v);
         form.progress(clamp((p - 0.03) / 0.09));
@@ -185,11 +185,11 @@
         }
       }
       pre = ScrollTrigger.create({
-        trigger: intro, start: 0, end: mobile ? "top 9%" : "top 12%",
+        trigger: intro, start: 0, end: "top 2%",
         onUpdate: function (self) { q = self.progress; apply(self.direction); }
       });
       pin = ScrollTrigger.create({
-        trigger: intro, start: mobile ? "top 9%" : "top 12%", end: mobile ? "+=300%" : "+=300%", pin: true, anticipatePin: 1,
+        trigger: intro, start: "top 2%", end: mobile ? "+=300%" : "+=300%", pin: true, anticipatePin: 1,
         onUpdate: function (self) { p = self.progress; apply(self.direction); }
       });
       function onRefresh() { apply(0); }

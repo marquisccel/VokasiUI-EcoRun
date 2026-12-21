@@ -204,13 +204,10 @@ body {
 /* desktop: satu panggung di-pin. Judul larut → garis piksel start terbentuk → pelari berlari ke finish */
 @media all {
   .site-body { padding-top: clamp(24px, 3vw, 52px); }
-  .js .intro { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .js .intro .tagline, .js .intro .route { grid-area: 1 / 1; }
-  .js .intro .tagline { align-self: start; }
   .tagline__canvas:not(.is-shown) { pointer-events: none; }
   .route {
     --cpad: clamp(22px, 2.2vw, 34px);
-    max-width: none; margin: 3vw 0 0; display: block; align-self: start;
+    max-width: none; margin: clamp(32px, 4vw, 64px) 0 0; display: block;
     min-height: clamp(380px, 52vh, 500px);
   }
   /* garis: dua baris kotak piksel seperti kisi judul */
@@ -338,7 +335,7 @@ body {
   .tagline { font-size: 26vw; white-space: normal; line-height: 0.92; }
   .tagline .line { display: block; }
   .site-body { padding-top: 24px; }
-  .route { --dot: 26px; --cpad: 20px; margin: 13vw 0 0; min-height: 420px; }
+  .route { --dot: 26px; --cpad: 20px; margin: 8vw 0 0; min-height: 420px; }
   .route__stop { width: 100%; left: 0; padding: calc(var(--dot) + 44px) 0 0; }
   .route__stop--mid { left: 0; }
   .route__stop--finish { width: var(--dot); left: auto; right: 0; padding: 0; min-height: 0; display: block; }
