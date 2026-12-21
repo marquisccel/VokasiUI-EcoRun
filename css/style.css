@@ -141,17 +141,22 @@ body {
 .route__stop { position: relative; padding-left: var(--pad); padding-bottom: clamp(48px, 8vw, 96px); }
 .route__stop--finish { padding-bottom: 0; min-height: var(--dot); --cpad: 0px; }
 .route__dot {
-  position: absolute; left: 0; top: calc(var(--cpad) - 3px); z-index: 2; width: var(--dot); height: var(--dot); border-radius: 6px;
-  background: #fff; border: 4px solid var(--blue); box-shadow: 0 0 0 6px rgba(26, 47, 255, 0.12);
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, box-shadow 0.4s;
+  position: absolute; left: 0; top: calc(var(--cpad) - 3px); z-index: 2; width: var(--dot); height: var(--dot);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s;
 }
 .route__stop--finish .route__dot { top: 0; }
-.route__dot::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--blue); opacity: 0; }
-.route__dot--flag { border-color: var(--ink); background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
-.route__stop.is-on .route__dot { background: var(--blue); box-shadow: 0 0 0 8px rgba(26, 47, 255, 0.16); }
-.route__stop.is-on .route__dot::after { animation: dotRipple 1.1s ease-out 1; }
-@keyframes dotRipple { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.6); opacity: 0; } }
-.route__stop--finish.is-on .route__dot { background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 12px 12px; box-shadow: 0 0 0 8px rgba(150, 255, 43, 0.5); }
+/* penanda piksel: kotak bersudut bertangga, inti hijau saat aktif */
+.route__dot::before, .route__dot::after { content: ""; position: absolute; transition: background 0.3s; }
+.route__dot::before {
+  inset: 0; background: var(--blue);
+  clip-path: polygon(0 25%, 12% 25%, 12% 12%, 25% 12%, 25% 0, 75% 0, 75% 12%, 88% 12%, 88% 25%, 100% 25%, 100% 75%, 88% 75%, 88% 88%, 75% 88%, 75% 100%, 25% 100%, 25% 88%, 12% 88%, 12% 75%, 0 75%);
+}
+.route__dot::after { inset: 31%; background: #fff; }
+.route__dot--flag::before { background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
+.route__dot--flag::after { display: none; }
+.route__stop.is-on .route__dot { filter: drop-shadow(0 0 8px rgba(26, 47, 255, 0.45)); }
+.route__stop.is-on .route__dot::after { background: #96ff2b; }
+.route__stop--finish.is-on .route__dot { filter: drop-shadow(0 0 10px rgba(150, 255, 43, 0.85)); }
 
 /* penanda jarak raksasa (outline) */
 .route__km {
@@ -175,8 +180,12 @@ body {
 .route__body:hover::before { opacity: 1; }
 .route__stop--finish .route__body { background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .route__stop--finish .route__body::before { display: none; }
-.route__label { display: block; margin: 0 0 12px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue); }
-.route__stop--finish .route__label { margin: 5px 0 0; color: var(--ink); }
+.route__label { position: relative; display: block; margin: 0 0 14px; padding-left: 18px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue); }
+.route__label::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: #45c200; }
+.route__stop--finish .route__label { margin: 8px 0 0; color: var(--ink); }
+.route__stop--finish .route__body { display: none; }
+.js .route__label { opacity: 0; transform: translateY(8px); transition: opacity 0.5s ease 0.15s, transform 0.5s ease 0.15s; }
+.js .route__stop.is-card .route__label, .js .route__stop--finish.is-on .route__label { opacity: 1; transform: none; }
 .route__body p { position: relative; margin: 0; font-family: "Plus Jakarta Sans", "Archivo", system-ui, sans-serif; line-height: 1.75; font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--muted); }
 .route__body strong { background: linear-gradient(rgba(150, 255, 43, 0.55), rgba(150, 255, 43, 0.55)) 0 90% / 100% 40% no-repeat; }
 
@@ -204,15 +213,17 @@ body {
     max-width: none; margin: 3vw 0 0; display: block; align-self: start;
     min-height: clamp(380px, 52vh, 500px);
   }
-  .route__track, .route__progress { left: calc(var(--dot) / 2); right: calc(var(--dot) / 2); top: calc(var(--dot) / 2 - var(--px) / 2); bottom: auto; width: auto; height: var(--px); }
-  .route__track { background: repeating-linear-gradient(90deg, rgba(26, 47, 255, 0.3) 0 var(--px), transparent var(--px) calc(var(--px) + var(--gp))); }
-  .route__progress {
-    background: linear-gradient(90deg, var(--blue), #45c200);
-    -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--px), transparent var(--px) calc(var(--px) + var(--gp)));
-    mask: repeating-linear-gradient(90deg, #000 0 var(--px), transparent var(--px) calc(var(--px) + var(--gp)));
+  /* garis: dua baris kotak piksel seperti kisi judul */
+  .route { --px: 7px; --gp: 2px; --lh: 16px; }
+  .route__track, .route__progress { left: calc(var(--dot) / 2); right: calc(var(--dot) / 2); top: calc(var(--dot) / 2 - var(--lh) / 2); bottom: auto; width: auto; height: var(--lh); }
+  .route__track, .route__progress {
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--px), transparent var(--px) calc(var(--px) + var(--gp))), repeating-linear-gradient(180deg, #000 0 var(--px), transparent var(--px) calc(var(--px) + var(--gp)));
+    -webkit-mask-composite: source-in; mask-composite: intersect;
   }
+  .route__track { background: linear-gradient(90deg, rgba(26, 47, 255, 0.22), rgba(69, 194, 0, 0.22)); }
+  .route__progress { background: linear-gradient(90deg, var(--blue), #45c200); filter: drop-shadow(0 0 6px rgba(69, 194, 0, 0.45)); }
   .route__runner { left: calc(var(--dot) / 2 - 48px); top: calc(var(--dot) / 2 + 4px - 88px); }
-  .route__stop { position: absolute; top: 0; width: 32%; padding: calc(var(--dot) + 28px) 0 0 0; }
+  .route__stop { position: absolute; top: 0; width: 32%; padding: calc(var(--dot) + 18px) 0 0 0; }
   .route__stop:first-of-type, .route__stop { left: 0; }
   .route__stop--mid { left: 34%; }
   .route__stop--finish { left: auto; right: 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
@@ -220,7 +231,7 @@ body {
   .route__dot, .route__stop--finish .route__dot { top: 0; }
   .route__stop--mid .route__dot { left: calc(50% - var(--dot) / 2); }
   .route__stop--finish .route__dot { left: auto; right: 0; }
-  .route__km { right: clamp(24px, 2.4vw, 40px); top: calc(var(--dot) + 28px - 0.1em); font-size: clamp(7.5rem, 11vw, 13rem); }
+  .route__km { right: clamp(24px, 2.4vw, 40px); top: calc(var(--dot) + 18px - 0.1em); font-size: clamp(7.5rem, 11vw, 13rem); }
   .route__stop--finish .route__km { position: relative; right: auto; top: auto; margin-top: 0.05em; }
   .route__body p { font-size: clamp(0.98rem, 1.05vw, 1.12rem); }
   /* sebelum terbentuk: semuanya tersembunyi; penanda muncul berurutan mengikuti pembentukan garis */
@@ -328,10 +339,10 @@ body {
   .tagline .line { display: block; }
   .site-body { padding-top: 24px; }
   .route { --dot: 26px; --cpad: 20px; margin: 13vw 0 0; min-height: 420px; }
-  .route__stop { width: 100%; left: 0; padding: calc(var(--dot) + 24px) 0 0; }
+  .route__stop { width: 100%; left: 0; padding: calc(var(--dot) + 14px) 0 0; }
   .route__stop--mid { left: 0; }
   .route__stop--finish { width: var(--dot); left: auto; right: 0; padding: 0; min-height: 0; display: block; }
-  .route__stop--finish .route__body, .route__km { display: none; }
+  .route__stop--finish .route__body, .route__stop--finish .route__label, .route__km { display: none; }
   .route__body p { font-size: 0.97rem; line-height: 1.7; }
   .route__sprite { transform: scale(0.62); }
   .route__sprite.is-back { transform: scale(-0.62, 0.62); }
