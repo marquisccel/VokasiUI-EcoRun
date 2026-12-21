@@ -173,7 +173,7 @@ body {
 .route__stop { filter: drop-shadow(0 18px 26px rgba(26, 47, 255, 0.11)); }
 .route__body {
   --st: 4px;
-  position: relative; z-index: 1; overflow: hidden; padding: calc(var(--cpad) + 6px) var(--cpad) var(--cpad);
+  position: relative; z-index: 1; overflow: hidden; padding: var(--cpad);
   border-radius: 0; border: 0;
   background: linear-gradient(180deg, rgba(26, 47, 255, 0.06), rgba(255, 255, 255, 0.94) 38%);
   /* sudut bertangga ala pixel */
@@ -181,12 +181,6 @@ body {
     calc(100% - var(--st) * 3) 0, calc(100% - var(--st) * 3) var(--st), calc(100% - var(--st) * 2) var(--st), calc(100% - var(--st) * 2) calc(var(--st) * 2), calc(100% - var(--st)) calc(var(--st) * 2), calc(100% - var(--st)) calc(var(--st) * 3), 100% calc(var(--st) * 3),
     100% calc(100% - var(--st) * 3), calc(100% - var(--st)) calc(100% - var(--st) * 3), calc(100% - var(--st)) calc(100% - var(--st) * 2), calc(100% - var(--st) * 2) calc(100% - var(--st) * 2), calc(100% - var(--st) * 2) calc(100% - var(--st)), calc(100% - var(--st) * 3) calc(100% - var(--st)), calc(100% - var(--st) * 3) 100%,
     calc(var(--st) * 3) 100%, calc(var(--st) * 3) calc(100% - var(--st)), calc(var(--st) * 2) calc(100% - var(--st)), calc(var(--st) * 2) calc(100% - var(--st) * 2), var(--st) calc(100% - var(--st) * 2), var(--st) calc(100% - var(--st) * 3), 0 calc(100% - var(--st) * 3));
-}
-/* strip piksel biru→hijau di tepi atas kartu */
-.route__body::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; pointer-events: none;
-  background: linear-gradient(90deg, var(--blue), #45c200);
-  -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
 }
 .route__body::before {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s;
@@ -196,11 +190,6 @@ body {
 .route__stop--finish .route__body { background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .route__stop--finish .route__body::before { display: none; }
 .route__label { position: absolute; top: calc(var(--dot) + 12px); left: calc(var(--dot) / 2); transform: translateX(-50%); white-space: nowrap; margin: 0; padding: 0 0 0 0.22em; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue); }
-.route__label::after {
-  content: ""; position: absolute; left: 50%; top: calc(100% + 5px); width: 6px; height: 16px; margin-left: -3px;
-  background: repeating-linear-gradient(180deg, var(--blue) 0 4px, transparent 4px 6px);
-}
-.route__stop--finish .route__label::after { display: none; }
 .route__stop--finish .route__label { color: var(--ink); left: auto; right: calc(var(--dot) / 2); transform: translateX(50%); }
 .route__stop--mid .route__label { left: 50%; }
 .route__stop--finish .route__body { display: none; }
@@ -222,7 +211,8 @@ body {
 /* desktop: satu panggung di-pin. Judul larut → garis piksel start terbentuk → pelari berlari ke finish */
 @media all {
   .site-body { padding-top: clamp(24px, 3vw, 52px); }
-  .js .intro { padding-top: clamp(24px, 11vh, 150px); }   /* panggung di-pin dengan konten di tengah layar */
+  /* saat menempel, konten turun perlahan (--shift diisi JS) sehingga berada di tengah layar; tampilan awal tidak berubah */
+  .js .intro > * { translate: 0 var(--shift, 0px); }
   .tagline__canvas:not(.is-shown) { pointer-events: none; }
   .route {
     --cpad: clamp(22px, 2.2vw, 34px);

@@ -164,6 +164,7 @@
       function apply(dir) {
         if (pre) q = pre.progress;      /* selalu baca posisi terbaru dari kedua trigger (aman saat reload di tengah halaman) */
         if (pin) p = pin.progress;
+        intro.style.setProperty("--shift", (clamp(q) * Math.min(150, window.innerHeight * 0.11)).toFixed(1) + "px");
         var v = 0;   /* slogan tetap ada; garis start terbentuk di bawahnya setelah header lewat */
         window.__taglineV = v;
         if (window.__taglineScrub) window.__taglineScrub(v);
