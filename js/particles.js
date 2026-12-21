@@ -22,7 +22,7 @@
   var scrubV = window.__taglineV || 0;   // 0 = judul utuh, 1 = hilang (dikendalikan scroll)
   var groups = [];
   var visible = false, revealed = false, dissolving = false, dissolveStart = 0;
-  var running = false, t = 0;
+  var running = false, t = 0, driftK = 1, idleFrames = 0, lastMs = 0;   // driftK: gerak halus saat diam, memudar lalu animasi berhenti (hemat CPU)
 
   // kursor dalam koordinat viewport (bukan koordinat kanvas) supaya scroll tidak dianggap gerakan kursor
   var cur = { x: -9999, y: -9999, lx: -9999, ly: -9999, vx: 0, vy: 0 };
@@ -124,10 +124,10 @@
   function step() {
     t += 0.016;
     var R2 = radius * radius;
-    var active = mouse.x > -999;
+    var active = mouse.x > -999, energy = 0;
     for (var i = 0; i < n; i++) {
-      var tx = ox[i] + Math.sin(t * 1.4 + oy[i] * 0.02) * 0.6;
-      var ty = oy[i] + Math.cos(t * 1.2 + ox[i] * 0.02) * 0.6;
+      var tx = ox[i] + Math.sin(t * 1.4 + oy[i] * 0.02) * 0.6 * driftK;
+      var ty = oy[i] + Math.cos(t * 1.2 + ox[i] * 0.02) * 0.6 * driftK;
       if (active) {
         var dx = px[i] - mouse.x, dy = py[i] - mouse.y;
         var d2 = dx * dx + dy * dy;
@@ -142,7 +142,11 @@
       vy[i] += (ty - py[i]) * 0.05;
       vx[i] *= 0.88; vy[i] *= 0.88;
       px[i] += vx[i]; py[i] += vy[i];
+      energy += Math.abs(vx[i]) + Math.abs(vy[i]);
     }
+    var nowMs = performance.now(), dtMs = Math.min(100, nowMs - (lastMs || nowMs)); lastMs = nowMs;
+    driftK = active ? 1 : Math.max(0, driftK - dtMs / 2500);   // gerak halus memudar dalam ±2,5 detik
+    return energy / (n || 1);
   }
 
   function draw(elapsed) {
@@ -163,6 +167,7 @@
       var r = canvas.getBoundingClientRect();
       mouse.x = cur.x - r.left;
       mouse.y = cur.y - r.top;
+      if (mouse.x < -radius || mouse.x > W + radius || mouse.y < -radius || mouse.y > H + radius) mouse.x = mouse.y = -9999;   // kursor jauh dari judul: abaikan
       if (cur.lx > -999) {
         cur.vx = Math.max(-40, Math.min(40, (cur.x - cur.lx) * 0.5 + cur.vx * 0.5));
         cur.vy = Math.max(-40, Math.min(40, (cur.y - cur.ly) * 0.5 + cur.vy * 0.5));
@@ -178,7 +183,7 @@
   function loop(now) {
     if (!visible && !dissolving && !(scrubV > 0 && scrubV < 1)) { running = false; return; }
     updatePointer();
-    step();
+    var e = step();
     var elapsed = -1;
     if (dissolving) {
       elapsed = now - dissolveStart;
@@ -191,6 +196,9 @@
       }
     }
     draw(elapsed);
+    if (!dissolving && mouse.x <= -999 && driftK <= 0 && e < 0.012) {
+      if (++idleFrames > 24) { running = false; lastMs = 0; return; }   // judul sudah diam: hentikan loop sampai ada interaksi
+    } else idleFrames = 0;
     requestAnimationFrame(loop);
   }
   function start() { if (!running && n) { running = true; requestAnimationFrame(loop); } }
@@ -210,17 +218,24 @@
     scatter();                                  // siap berkumpul lagi saat muncul berikutnya
   }
 
-  window.__taglineScrub = function (v) { scrubV = v; if (n && !running) { running = true; requestAnimationFrame(loop); } };
+  window.__taglineScrub = function (v) { if (v === scrubV) return; scrubV = v; idleFrames = 0; start(); };
   var forcedHidden = false;   // true saat timeline rute sedang menyembunyikan judul
   function reveal() {
     if (forcedHidden) return;
     if (dissolving) { dissolving = false; dis.fill(Infinity); }
     if (!revealed) { scatter(); revealed = true; }
+    driftK = 1; idleFrames = 0;
     canvas.classList.add("is-shown");
     start();
   }
 
-  window.addEventListener("pointermove", function (e) { cur.x = e.clientX; cur.y = e.clientY; }, { passive: true });
+  window.addEventListener("pointermove", function (e) {
+    cur.x = e.clientX; cur.y = e.clientY;
+    if (!running && revealed && canvas.parentNode) {   // bangunkan animasi hanya bila kursor dekat judul
+      var r = canvas.getBoundingClientRect();
+      if (cur.x > r.left - radius && cur.x < r.right + radius && cur.y > r.top - radius && cur.y < r.bottom + radius) { driftK = 1; idleFrames = 0; start(); }
+    }
+  }, { passive: true });
   document.addEventListener("pointerleave", function () { cur.x = cur.y = -9999; });
   window.addEventListener("scroll", function () {
     scrolling = true;
@@ -229,7 +244,7 @@
   }, { passive: true });
 
   canvas.addEventListener("pointerdown", function (e) {
-    cur.x = e.clientX; cur.y = e.clientY;
+    cur.x = e.clientX; cur.y = e.clientY; driftK = 1; idleFrames = 0; start();
     var s = radius * 0.17;
     for (var i = 0; i < n; i++) {
       var a = Math.random() * Math.PI * 2, sp = (0.3 + Math.random()) * s;

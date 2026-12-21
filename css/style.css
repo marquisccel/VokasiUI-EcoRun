@@ -170,23 +170,16 @@ body {
 .route__stop--finish .route__km { top: -0.5em; }
 
 .route__body {
-  --st: 4px;
   position: relative; z-index: 1; overflow: hidden; padding: var(--cpad);
-  border-radius: 0; border: 0;
-  background: linear-gradient(180deg, #eef1ff, #fbfcff 45%);
-  /* sudut bertangga ala pixel */
-  clip-path: polygon(0 calc(var(--st) * 3), var(--st) calc(var(--st) * 3), var(--st) calc(var(--st) * 2), calc(var(--st) * 2) calc(var(--st) * 2), calc(var(--st) * 2) var(--st), calc(var(--st) * 3) var(--st), calc(var(--st) * 3) 0,
-    calc(100% - var(--st) * 3) 0, calc(100% - var(--st) * 3) var(--st), calc(100% - var(--st) * 2) var(--st), calc(100% - var(--st) * 2) calc(var(--st) * 2), calc(100% - var(--st)) calc(var(--st) * 2), calc(100% - var(--st)) calc(var(--st) * 3), 100% calc(var(--st) * 3),
-    100% calc(100% - var(--st) * 3), calc(100% - var(--st)) calc(100% - var(--st) * 3), calc(100% - var(--st)) calc(100% - var(--st) * 2), calc(100% - var(--st) * 2) calc(100% - var(--st) * 2), calc(100% - var(--st) * 2) calc(100% - var(--st)), calc(100% - var(--st) * 3) calc(100% - var(--st)), calc(100% - var(--st) * 3) 100%,
-    calc(var(--st) * 3) 100%, calc(var(--st) * 3) calc(100% - var(--st)), calc(var(--st) * 2) calc(100% - var(--st)), calc(var(--st) * 2) calc(100% - var(--st) * 2), var(--st) calc(100% - var(--st) * 2), var(--st) calc(100% - var(--st) * 3), 0 calc(100% - var(--st) * 3));
+  border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.75);
+  /* liquid glass: kaca tembus pandang dengan tepi terang dan kilau lembut */
+  background:
+    radial-gradient(120% 80% at 8% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(150, 255, 43, 0.14), rgba(26, 47, 255, 0.07) 70%, rgba(255, 255, 255, 0.3));
+  -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(26, 47, 255, 0.08), inset 0 0 22px rgba(255, 255, 255, 0.35), 0 18px 44px rgba(26, 47, 255, 0.12);
 }
-.route__body::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(150, 255, 43, 0.3), transparent 70%);
-}
-.route__body:hover::before { opacity: 1; }
 .route__stop--finish .route__body { background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.route__stop--finish .route__body::before { display: none; }
 .route__label { position: absolute; top: calc(var(--dot) + 12px); left: calc(var(--dot) / 2); transform: translateX(-50%); white-space: nowrap; margin: 0; padding: 0 0 0 0.22em; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue); }
 .route__stop--finish .route__label { color: var(--ink); left: auto; right: calc(var(--dot) / 2); transform: translateX(50%); }
 .route__stop--mid .route__label { left: 50%; }
