@@ -177,29 +177,23 @@ body {
     calc(var(--st) * 2) 100%, calc(var(--st) * 2) calc(100% - var(--st)), var(--st) calc(100% - var(--st)), var(--st) calc(100% - var(--st) * 2), 0 calc(100% - var(--st) * 2));
 }
 /* tepi piksel (luar) + kaca bening (dalam), keduanya bersudut bertangga */
-.route__body::before { content: ""; position: absolute; inset: 0; z-index: -2; background: rgba(26, 47, 255, 0.3); clip-path: var(--pxclip); }
+.route__body::before { content: ""; position: absolute; inset: 0; z-index: -2; background: rgba(11, 18, 51, 0.14); clip-path: var(--pxclip); }
 .route__body::after {
   content: ""; position: absolute; inset: 2px; z-index: -1; clip-path: var(--pxclip);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(244, 246, 255, 0.6));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.7));
   -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
-  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.95), inset -2px -2px 0 rgba(26, 47, 255, 0.06);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.95), inset -2px -2px 0 rgba(11, 18, 51, 0.04);
 }
 /* percikan piksel tipis yang melayang di luar tepi kartu */
 .route__specks {
   position: absolute; inset: -18px; z-index: -1; pointer-events: none;
   --b: #1a2fff; --g: #45c200;
   background:
-    linear-gradient(var(--b), var(--b)) 6% 0 / 5px 5px no-repeat,
-    linear-gradient(var(--g), var(--g)) 31% 4px / 4px 4px no-repeat,
-    linear-gradient(var(--b), var(--b)) 62% 1px / 4px 4px no-repeat,
-    linear-gradient(var(--g), var(--g)) 93% 5px / 5px 5px no-repeat,
-    linear-gradient(var(--g), var(--g)) 100% 24% / 5px 5px no-repeat,
-    linear-gradient(var(--b), var(--b)) 97% 71% / 4px 4px no-repeat,
-    linear-gradient(var(--b), var(--b)) 11% 100% / 4px 4px no-repeat,
-    linear-gradient(var(--g), var(--g)) 47% calc(100% - 3px) / 5px 5px no-repeat,
-    linear-gradient(var(--b), var(--b)) 78% 100% / 5px 5px no-repeat,
-    linear-gradient(var(--g), var(--g)) 0 62% / 4px 4px no-repeat,
-    linear-gradient(var(--b), var(--b)) 3px 18% / 5px 5px no-repeat;
+    linear-gradient(var(--b), var(--b)) 88% 2px / 5px 5px no-repeat,
+    linear-gradient(var(--g), var(--g)) calc(88% + 10px) 0 / 3px 3px no-repeat,
+    linear-gradient(var(--g), var(--g)) 100% 62% / 4px 4px no-repeat,
+    linear-gradient(var(--b), var(--b)) 14% 100% / 4px 4px no-repeat,
+    linear-gradient(var(--b), var(--b)) calc(14% - 9px) calc(100% - 5px) / 3px 3px no-repeat;
   opacity: 0.55; animation: speck 5s ease-in-out infinite alternate;
 }
 @keyframes speck { from { transform: translate(-2px, 1px); opacity: 0.3; } to { transform: translate(2px, -2px); opacity: 0.75; } }
