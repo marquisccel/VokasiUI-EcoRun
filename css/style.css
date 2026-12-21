@@ -278,7 +278,9 @@ body {
 .statement { flex-direction: column; justify-content: center; }
 .cta { width: 100%; padding: 56px 20px 80px; text-align: center; position: relative; z-index: 2; }
 .js .statement .cta { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 20px 6vh; pointer-events: none; }
-.js .statement .cta .btn { pointer-events: none; }
+.js .statement .cta .btn, .js .statement .site-footer { pointer-events: none; }
+.js .statement .site-footer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; width: auto; }
+.js .statement.is-cta .site-footer { pointer-events: auto; }
 .js .statement.is-cta .cta .btn { pointer-events: auto; }
 .cta > *:not(.cta__fl) { position: relative; z-index: 1; }
 /* kotak piksel mengambang, jarang dan tak beraturan */
@@ -329,7 +331,11 @@ body {
   .route__stop--mid { left: 0; }
   .route__stop--finish { width: var(--dot); left: auto; right: 0; padding: 0; min-height: 0; display: block; }
   .route__stop--finish .route__body, .route__stop--finish .route__label, .route__km { display: none; }
-  .route__body p { font-size: 0.97rem; line-height: 1.7; }
+  .route__body p { font-size: 0.97rem; line-height: 1.7; text-align: left; hyphens: none; }
+  .route__stop--mid .route__dot { left: calc(50% - var(--dot) / 2); }
+  .route__stop--mid .route__label { left: 50%; }
+  .btn { padding: 26px 58px; white-space: nowrap; font-size: 1.1rem; --lean: 22px; }
+  .cta__meta { letter-spacing: 0.12em; line-height: 1.7; }
   .route__sprite { transform: scale(0.62); }
   .route__sprite.is-back { transform: scale(-0.62, 0.62); }
 }

@@ -305,13 +305,15 @@
     // diisi dari panggung intro (saat masih menempel): v 0..1
     window.__fill = function (v) { if (v !== prog) { prog = v; draw(); } show(); };
     // statement ditarik naik supaya mulai menempel tepat saat intro selesai (tanpa ruang kosong)
-    function pull() { sec.style.marginTop = -Math.round(window.innerHeight * 0.02 + intro.offsetHeight) + "px"; }
+    var wrap = sec.parentElement;   // pembungkus tetap (margin pada elemen yang di-pin akan dipindah ScrollTrigger ke spacer)
+    function pull() { wrap.style.marginTop = -Math.round(window.innerHeight * 0.02 + intro.offsetHeight) + "px"; }
     ScrollTrigger.addEventListener("refreshInit", pull);
     pull();
     ScrollTrigger.addEventListener("refresh", build);
     // satu panggung menempel: narasi tampil otomatis; lalu (mengikuti scroll) narasi memudar dan bagian pendaftaran muncul
     var cta = sec.querySelector(".cta"), panel = sec.querySelector(".statement__panel");
-    var items = cta ? cta.querySelectorAll(".cta__title, .cta__line, .btn, .cta__meta") : [], fl = cta ? cta.querySelectorAll(".cta__fl") : [];
+    var foot = sec.querySelector(".site-footer");
+    var items = cta ? Array.prototype.slice.call(cta.querySelectorAll(".cta__title, .cta__line, .btn, .cta__meta")).concat(foot ? [foot] : []) : [], fl = cta ? cta.querySelectorAll(".cta__fl") : [];
     gsap.set(items, { opacity: 0, y: 36 });
     gsap.set(fl, { opacity: 0 });
     // timeline transisi (narasi memudar → pendaftaran masuk) tidak langsung terikat scroll: dijaga supaya baru jalan
