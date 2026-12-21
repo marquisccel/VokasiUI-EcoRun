@@ -218,26 +218,52 @@
     });
   }
 
-  /* Clip-path reveal: panel lime membuka melingkar mengikuti scroll */
-  gsap.fromTo("[data-clip-circle]",
-    { clipPath: "circle(0% at 50% 50%)" },
-    {
-      clipPath: "circle(105% at 50% 50%)", ease: "none",
-      scrollTrigger: { trigger: ".statement", start: "top 85%", end: "top 25%", scrub: true }
-    });
+  /* Statement: layar terisi piksel hijau mengikuti scroll, setelah penuh narasi muncul di tengah */
+  (function () {
+    var sec = document.querySelector(".statement"), cv = sec && sec.querySelector(".statement__fill");
+    var st = document.querySelector("[data-words]");
+    if (!sec || !cv || !st) return;
+    var ctx = cv.getContext("2d"), cell, cols, rows, thr, W, H, prog = 0, FILL = 0.6;
 
+    function build() {
+      W = cv.width = sec.clientWidth; H = cv.height = sec.clientHeight;
+      cell = Math.max(24, Math.round(W / (W < 700 ? 12 : 30)));
+      cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
+      thr = new Float32Array(cols * rows);
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++)
+        thr[y * cols + x] = Math.random() * 0.55 + (1 - y / rows) * 0.45;   // dari bawah ke atas, acak
+      draw();
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      if (prog >= 1) { ctx.fillStyle = "#96ff2b"; ctx.fillRect(0, 0, W, H); return; }
+      ctx.fillStyle = "#96ff2b";
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+        var k = Math.min(1, Math.max(0, (prog - thr[y * cols + x]) / 0.12));   // tiap kotak membesar cepat setelah gilirannya
+        if (k <= 0) continue;
+        var s = cell * k, o = (cell - s) / 2;
+        ctx.fillRect(x * cell + o, y * cell + o, s + 0.6, s + 0.6);
+      }
+    }
 
-  /* Statement: kata menyala satu per satu mengikuti scroll */
-  var st = document.querySelector("[data-words]");
-  if (st) {
     var words = st.textContent.trim().split(/\s+/);
     st.setAttribute("aria-label", words.join(" "));
     st.innerHTML = words.map(function (w) { return '<span class="w" aria-hidden="true">' + w + "</span>"; }).join(" ");
-    gsap.to(st.querySelectorAll(".w"), {
-      opacity: 1, ease: "none", stagger: 0.1,
-      scrollTrigger: { trigger: st, start: "top 80%", end: "bottom 45%", scrub: true }
+    var ws = st.querySelectorAll(".w");
+
+    build();
+    var tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: sec, start: "top top", end: "+=260%", pin: true, scrub: true, anticipatePin: 1,
+        onRefresh: function () { build(); }
+      }
     });
-  }
+    var o = { p: 0 };
+    tl.to(o, { p: 1, duration: FILL, ease: "none", onUpdate: function () { prog = o.p; draw(); } })
+      .to(ws, { opacity: 1, ease: "none", stagger: 0.03, duration: 0.25 }, FILL + 0.05)
+      .to({}, { duration: 0.1 });
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); });
+  })();
 
   /* Tombol CTA magnetik */
   var btn = document.querySelector("[data-magnetic]");
