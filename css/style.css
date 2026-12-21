@@ -204,6 +204,7 @@ body {
 /* desktop: satu panggung di-pin. Judul larut → garis piksel start terbentuk → pelari berlari ke finish */
 @media all {
   .site-body { padding-top: clamp(24px, 3vw, 52px); }
+  .js .intro { padding-top: clamp(24px, 11vh, 150px); }   /* panggung di-pin dengan konten di tengah layar */
   .tagline__canvas:not(.is-shown) { pointer-events: none; }
   .route {
     --cpad: clamp(22px, 2.2vw, 34px);
