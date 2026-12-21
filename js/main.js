@@ -173,7 +173,8 @@
         form.progress(clamp((p - 0.03) / 0.09));
         var f = p >= 0.12;
         if (f !== formed) { formed = f; route.classList.toggle("is-formed", f); }
-        var lp = clamp((p - 0.12) / 0.86);
+        var lp = clamp((p - 0.12) / 0.62);   /* lari selesai di p≈0.74; sisanya untuk piksel hijau (layar tetap menempel) */
+        if (window.__fill) window.__fill(clamp((p - 0.78) / 0.22));
         setP(lp);
         nudge(lp, dir);
         setDot(stops[0], f);
@@ -192,7 +193,7 @@
         onUpdate: function (self) { q = self.progress; apply(self.direction); }
       });
       pin = ScrollTrigger.create({
-        trigger: intro, start: "top 2%", end: mobile ? "+=300%" : "+=300%", pin: true, anticipatePin: 1,
+        trigger: intro, start: "top 2%", end: "+=420%", pin: true, anticipatePin: 1,
         onUpdate: function (self) { p = self.progress; apply(self.direction); }
       });
       function onRefresh() { apply(0); }
@@ -201,7 +202,7 @@
       return function () {
         ScrollTrigger.removeEventListener("refresh", onRefresh);
         form.kill(); gsap.set(track, { clearProps: "clipPath" });
-        route.classList.remove("is-formed"); window.__taglineV = 0; if (window.__taglineScrub) window.__taglineScrub(0); resetAll();
+        route.classList.remove("is-formed"); if (window.__fill) window.__fill(0); window.__taglineV = 0; if (window.__taglineScrub) window.__taglineScrub(0); resetAll();
       };
     }
     var mm = gsap.matchMedia();
@@ -258,18 +259,13 @@
     var pinned = false;
     function show() { cv.style.display = (prog > 0 && !pinned) ? "block" : "none"; }
 
-    // isi piksel: dari saat intro selesai di-pin (pelari di finish) sampai statement menyentuh puncak layar
-    ScrollTrigger.create({
-      trigger: sec,
-      start: function () { return "top " + Math.min(window.innerHeight, Math.round(window.innerHeight * 0.02 + intro.offsetHeight)) + "px"; },
-      end: "top top",
-      onRefresh: function () { build(); },
-      onUpdate: function (self) {
-        var q = Math.min(1, Math.max(0, self.progress));
-        if (q !== prog) { prog = q; draw(); }
-        show();
-      }
-    });
+    // diisi dari panggung intro (saat masih menempel): v 0..1
+    window.__fill = function (v) { if (v !== prog) { prog = v; draw(); } show(); };
+    // statement ditarik naik supaya mulai menempel tepat saat intro selesai (tanpa ruang kosong)
+    function pull() { sec.style.marginTop = -Math.round(window.innerHeight * 0.02 + intro.offsetHeight) + "px"; }
+    ScrollTrigger.addEventListener("refreshInit", pull);
+    pull();
+    ScrollTrigger.addEventListener("refresh", build);
     // statement menempel: overlay dilepas (latarnya sudah hijau penuh), narasi muncul
     ScrollTrigger.create({
       trigger: sec, start: "top top", end: "+=110%", pin: true, anticipatePin: 1,
