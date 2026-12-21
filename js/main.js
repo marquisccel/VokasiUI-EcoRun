@@ -152,23 +152,17 @@
 
     function buildStage(mobile) {
       var form = gsap.fromTo(track, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "steps(72)", paused: true });
-      var q = 0, p = 0, formed = false, titleGone = false, showTimer = null;
+      var q = 0, p = 0, formed = false;
       function clamp(v) { return Math.min(1, Math.max(0, v)); }
-      /* q = fase peralihan (sebelum pin): judul larut → garis terbentuk, mengikuti scroll. p = fase lari (saat pin). */
+      /* urutan murni mengikuti scroll: judul larut piksel demi piksel (q) → halaman kosong → garis start terbentuk (p) → lari */
       function apply(dir) {
-        var gone = q >= 0.2;
-        if (gone !== titleGone) {
-          titleGone = gone;
-          clearTimeout(showTimer);
-          if (gone) { window.__taglineHidden = true; window.dispatchEvent(new Event("tagline:hide")); }
-          else {   /* judul muncul lagi hanya setelah garis benar-benar hilang */
-            showTimer = setTimeout(function () { window.__taglineHidden = false; window.dispatchEvent(new Event("tagline:show")); }, 380);
-          }
-        }
-        form.progress(clamp((q - 0.2) / 0.5));
-        var f = q >= 0.72;
+        var v = clamp(q / 0.8);
+        window.__taglineV = v;
+        if (window.__taglineScrub) window.__taglineScrub(v);
+        form.progress(clamp((p - 0.03) / 0.09));
+        var f = p >= 0.12;
         if (f !== formed) { formed = f; route.classList.toggle("is-formed", f); }
-        var lp = clamp((p - 0.03) / 0.94);
+        var lp = clamp((p - 0.12) / 0.86);
         setP(lp);
         nudge(lp, dir);
         setDot(stops[0], f);
@@ -183,7 +177,7 @@
         }
       }
       var pre = ScrollTrigger.create({
-        trigger: intro, start: mobile ? "top 55%" : "top 42%", end: mobile ? "top 9%" : "top 12%",
+        trigger: intro, start: 0, end: mobile ? "top 9%" : "top 12%",
         onUpdate: function (self) { q = self.progress; apply(self.direction); }
       });
       var pin = ScrollTrigger.create({
@@ -191,8 +185,8 @@
         onUpdate: function (self) { p = self.progress; apply(self.direction); }
       });
       return function () {
-        clearTimeout(showTimer); form.kill(); gsap.set(track, { clearProps: "clipPath" });
-        route.classList.remove("is-formed"); window.__taglineHidden = false; window.dispatchEvent(new Event("tagline:show")); resetAll();
+        form.kill(); gsap.set(track, { clearProps: "clipPath" });
+        route.classList.remove("is-formed"); window.__taglineV = 0; if (window.__taglineScrub) window.__taglineScrub(0); resetAll();
       };
     }
     var mm = gsap.matchMedia();

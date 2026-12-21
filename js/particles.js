@@ -18,7 +18,8 @@
   var ctx = canvas.getContext("2d");
 
   var W = 0, H = 0, dpr = 1, size = 3, radius = 100;
-  var n = 0, ox, oy, px, py, vx, vy, dis;
+  var n = 0, ox, oy, px, py, vx, vy, dis, rnd;
+  var scrubV = window.__taglineV || 0;   // 0 = judul utuh, 1 = hilang (dikendalikan scroll)
   var groups = [];
   var visible = false, revealed = false, dissolving = false, dissolveStart = 0;
   var running = false, t = 0;
@@ -104,6 +105,8 @@
     px = new Float32Array(n); py = new Float32Array(n);
     vx = new Float32Array(n); vy = new Float32Array(n);
     dis = new Float32Array(n).fill(Infinity);
+    rnd = new Float32Array(n);
+    for (var r = 0; r < n; r++) rnd[r] = Math.random();
     groups = [];
     var last = -1, col = [];
     for (var i = 0; i < n; i++) {
@@ -149,6 +152,7 @@
       ctx.fillStyle = COLORS[groups[g].c];
       for (var i = groups[g].start; i < groups[g].end; i++) {
         if (dis[i] <= elapsed) continue;        // piksel ini sudah larut
+        if (rnd[i] < scrubV) continue;          // larut mengikuti scroll
         ctx.fillRect(px[i], py[i], size, size);
       }
     }
@@ -172,7 +176,7 @@
   }
 
   function loop(now) {
-    if (!visible && !dissolving) { running = false; return; }
+    if (!visible && !dissolving && !(scrubV > 0 && scrubV < 1)) { running = false; return; }
     updatePointer();
     step();
     var elapsed = -1;
@@ -206,7 +210,8 @@
     scatter();                                  // siap berkumpul lagi saat muncul berikutnya
   }
 
-  var forcedHidden = !!window.__taglineHidden;   // true saat timeline rute sedang menyembunyikan judul
+  window.__taglineScrub = function (v) { scrubV = v; if (n && !running) { running = true; requestAnimationFrame(loop); } };
+  var forcedHidden = false;   // true saat timeline rute sedang menyembunyikan judul
   function reveal() {
     if (forcedHidden) return;
     if (dissolving) { dissolving = false; dis.fill(Infinity); }
