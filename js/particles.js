@@ -56,18 +56,18 @@
 
     var off = document.createElement("canvas");
     off.width = W; off.height = H;
-    var o = off.getContext("2d", { willReadFrequently: true });
-    function setFont(f) {
-      o.font = "900 " + f + "px Archivo, system-ui, sans-serif";
-      if ("fontStretch" in o) o.fontStretch = "semi-expanded";
-      if ("letterSpacing" in o) o.letterSpacing = (-0.03 * f) + "px";
+    var o = off.getContext("2d");
+    function setFont(ctx2, f) {
+      ctx2.font = "900 " + f + "px Archivo, system-ui, sans-serif";
+      if ("fontStretch" in ctx2) ctx2.fontStretch = "semi-expanded";
+      if ("letterSpacing" in ctx2) ctx2.letterSpacing = (-0.03 * f) + "px";
     }
-    setFont(fs);
+    setFont(o, fs);
     function inkW(l) { var m = o.measureText(l); return m.actualBoundingBoxRight + m.actualBoundingBoxLeft; }   // lebar tinta, tanpa celah huruf
     var widest = Math.max.apply(null, LINES.map(inkW));
     var lh = H / LINES.length;
     var fit = Math.min(fs * (W / widest) * 0.99, lh * 1.02);   // pas lebar, jangan melebihi tinggi baris
-    if (Math.abs(fit - fs) > 0.5) { fs = fit; setFont(fs); }
+    if (Math.abs(fit - fs) > 0.5) { fs = fit; setFont(o, fs); }
 
     // dua baris: rapatkan tinggi judul ke ukuran huruf hasil fit (tanpa celah besar antar baris), lalu bangun ulang sekali
     if (stacked && !again) {
@@ -78,21 +78,36 @@
     // mode satu baris: "MAKE IT " biru, "MATTER." hijau
     var splitX = stacked ? 0 : o.measureText("MAKE IT ").width + o.measureText(LINES[0]).actualBoundingBoxLeft;
 
-    o.fillStyle = "#000";
-    o.textBaseline = "alphabetic";
-    LINES.forEach(function (line, i) {
-      o.fillText(line, o.measureText(line).actualBoundingBoxLeft, i * lh + lh / 2 + fs * 0.34);   // tepi kiri tinta tepat di x=0
-    });
-
-    var gap = Math.max(3, Math.round(fs / 28));
+    // kisi sel proporsional dengan ukuran huruf (jumlah sel sama di semua layar) dan diambil dari rata-rata area,
+    // bukan satu titik: bentuk huruf konsisten di desktop/tablet/HP dan tahan terhadap anti-fingerprint browser
+    var gap = Math.max(2.6, fs / 28);
     size = gap * 0.8;
     radius = Math.min(Math.max(fs * 0.75, 90), 210);
-    var data = o.getImageData(0, 0, W, H).data;
+    var S = 6, cols = Math.ceil(W / gap), rows = Math.ceil(H / gap);
+    var rc = document.createElement("canvas");
+    rc.width = cols * S; rc.height = rows * S;
+    var r2 = rc.getContext("2d", { willReadFrequently: true });
+    var k = S / gap;
+    r2.setTransform(k, 0, 0, k, 0, 0);
+    setFont(r2, fs);
+    r2.fillStyle = "#000";
+    r2.textBaseline = "alphabetic";
+    LINES.forEach(function (line, i) {
+      r2.fillText(line, o.measureText(line).actualBoundingBoxLeft, i * lh + lh / 2 + fs * 0.34);   // tepi kiri tinta tepat di x=0
+    });
+    var data = r2.getImageData(0, 0, rc.width, rc.height).data;
+    var rw = rc.width;
 
     var tmp = [];
-    for (var y = 0; y < H; y += gap) {
-      for (var x = 0; x < W; x += gap) {
-        if (data[(y * W + x) * 4 + 3] > 140) {
+    for (var cy = 0; cy < rows; cy++) {
+      for (var cx = 0; cx < cols; cx++) {
+        var sum = 0;
+        for (var yy = 0; yy < S; yy++) {
+          var base = ((cy * S + yy) * rw + cx * S) * 4 + 3;
+          for (var xx = 0; xx < S; xx++) sum += data[base + xx * 4];
+        }
+        if (sum / (S * S) > 118) {
+          var x = cx * gap, y = cy * gap;
           var c = stacked ? (y < lh ? 0 : 1) : (x < splitX ? 0 : 1);
           tmp.push([x, y, c]);
         }

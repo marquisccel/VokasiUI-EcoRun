@@ -154,12 +154,14 @@ body {
 .route__dot::after { inset: 31%; background: #fff; }
 .route__dot--flag::before { background: repeating-conic-gradient(var(--ink) 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
 .route__dot--flag::after { display: none; }
-.route__stop.is-on .route__dot { filter: drop-shadow(0 0 8px rgba(26, 47, 255, 0.45)); }
+.route__stop.is-on .route__dot { filter: drop-shadow(0 0 8px rgba(26, 47, 255, 0.45)); animation: dotPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 1; }
+@keyframes dotPop { 0% { transform: scale(1); } 35% { transform: scale(1.7) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
 .route__stop.is-on .route__dot::after { background: #96ff2b; }
 .route__stop--finish.is-on .route__dot { filter: drop-shadow(0 0 10px rgba(150, 255, 43, 0.85)); }
 
 /* penanda jarak raksasa (outline) */
-.route__km {
+.route__km { display: none !important; }
+.route__km__old {
   position: absolute; right: clamp(4px, 1.5vw, 20px); top: -0.12em; z-index: 0; pointer-events: none; user-select: none;
   font-size: clamp(8.5rem, 21vw, 17rem); font-weight: 900; line-height: 1; letter-spacing: -0.04em; white-space: nowrap;
   font-stretch: 110%; will-change: transform;
@@ -180,18 +182,16 @@ body {
 .route__body:hover::before { opacity: 1; }
 .route__stop--finish .route__body { background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .route__stop--finish .route__body::before { display: none; }
-.route__label { position: relative; display: block; margin: 0 0 14px; padding-left: 18px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue); }
-.route__label::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; background: #45c200; }
-.route__stop--finish .route__label { margin: 8px 0 0; color: var(--ink); }
+.route__label { position: absolute; top: calc(var(--dot) + 12px); left: calc(var(--dot) / 2); transform: translateX(-50%); white-space: nowrap; margin: 0; padding: 0 0 0 0.22em; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue); }
+.route__stop--finish .route__label { color: var(--ink); left: auto; right: calc(var(--dot) / 2); transform: translateX(50%); }
+.route__stop--mid .route__label { left: 50%; }
 .route__stop--finish .route__body { display: none; }
-.js .route__label { opacity: 0; transform: translateY(8px); transition: opacity 0.5s ease 0.15s, transform 0.5s ease 0.15s; }
-.js .route__stop.is-card .route__label, .js .route__stop--finish.is-on .route__label { opacity: 1; transform: none; }
+.js .route__label { opacity: 0; transition: opacity 0.5s ease 0.15s; }
+.js .route__stop.is-card .route__label, .js .route__stop--finish.is-on .route__label { opacity: 1; }
 .route__body p { position: relative; margin: 0; font-family: "Plus Jakarta Sans", "Archivo", system-ui, sans-serif; line-height: 1.75; font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--muted); }
 .route__body strong { background: linear-gradient(rgba(150, 255, 43, 0.55), rgba(150, 255, 43, 0.55)) 0 90% / 100% 40% no-repeat; }
 
 .route .w { display: inline-block; }
-.js .route__dot { transform: scale(0.4); }
-.js .route__stop.is-on .route__dot { transform: scale(1); }
 .js .route__body { opacity: 0; transform: translateY(32px) scale(0.98); transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
 .js .route__stop.is-card .route__body { opacity: 1; transform: none; }
 .js .route__km { opacity: 0; transition: opacity 1s ease; }
@@ -223,7 +223,7 @@ body {
   .route__track { background: linear-gradient(90deg, rgba(26, 47, 255, 0.22), rgba(69, 194, 0, 0.22)); }
   .route__progress { background: linear-gradient(90deg, var(--blue), #45c200); filter: drop-shadow(0 0 6px rgba(69, 194, 0, 0.45)); }
   .route__runner { left: calc(var(--dot) / 2 - 48px); top: calc(var(--dot) / 2 + 4px - 88px); }
-  .route__stop { position: absolute; top: 0; width: 32%; padding: calc(var(--dot) + 18px) 0 0 0; }
+  .route__stop { position: absolute; top: 0; width: 32%; padding: calc(var(--dot) + 46px) 0 0 0; }
   .route__stop:first-of-type, .route__stop { left: 0; }
   .route__stop--mid { left: 34%; }
   .route__stop--finish { left: auto; right: 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
@@ -339,7 +339,7 @@ body {
   .tagline .line { display: block; }
   .site-body { padding-top: 24px; }
   .route { --dot: 26px; --cpad: 20px; margin: 13vw 0 0; min-height: 420px; }
-  .route__stop { width: 100%; left: 0; padding: calc(var(--dot) + 14px) 0 0; }
+  .route__stop { width: 100%; left: 0; padding: calc(var(--dot) + 44px) 0 0; }
   .route__stop--mid { left: 0; }
   .route__stop--finish { width: var(--dot); left: auto; right: 0; padding: 0; min-height: 0; display: block; }
   .route__stop--finish .route__body, .route__stop--finish .route__label, .route__km { display: none; }

@@ -93,13 +93,13 @@
       return out;
     }
 
-    function burst(host) {
+    function burst(host, count) {
       var colors = ["#1a2fff", "#45c200", "#96ff2b", "#0b1233"];
-      for (var n = 0; n < 30; n++) {
+      for (var n = 0; n < count; n++) {
         var d = document.createElement("span");
         d.className = "route__pix"; d.style.background = colors[n % colors.length];
         host.appendChild(d);
-        var a = Math.random() * Math.PI * 2, rr = 60 + Math.random() * 130;
+        var a = Math.random() * Math.PI * 2, rr = 36 + Math.random() * (count > 20 ? 130 : 70);
         gsap.fromTo(d, { x: 0, y: 0, scale: 1, opacity: 1, rotate: 0 }, {
           x: Math.cos(a) * rr, y: Math.sin(a) * rr - 30, rotate: Math.random() * 360, scale: 0.4, opacity: 0,
           duration: 1 + Math.random() * 0.6, ease: "power3.out", onComplete: function () { this.targets()[0].remove(); }
@@ -128,7 +128,8 @@
       if (on) {
         if (s.kmNum && s.target > 0) gsap.to(s.counter, { v: s.target, duration: 1.5, ease: "power2.out",
           onUpdate: function () { s.kmNum.textContent = Math.round(s.counter.v); } });
-        if (s.finish) { burst(s.el.querySelector(".route__dot")); spr.classList.add("is-cheer"); }
+        burst(s.el.querySelector(".route__dot"), s.finish ? 30 : 16);
+        if (s.finish) spr.classList.add("is-cheer");
       } else {
         gsap.killTweensOf(s.counter); s.counter.v = 0; if (s.kmNum) s.kmNum.textContent = "0";
         if (s.finish) spr.classList.remove("is-cheer");
@@ -152,10 +153,12 @@
 
     function buildStage(mobile) {
       var form = gsap.fromTo(track, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "steps(72)", paused: true });
-      var q = 0, p = 0, formed = false;
+      var q = 0, p = 0, formed = false, pre, pin;
       function clamp(v) { return Math.min(1, Math.max(0, v)); }
       /* urutan murni mengikuti scroll: judul larut piksel demi piksel (q) → halaman kosong → garis start terbentuk (p) → lari */
       function apply(dir) {
+        if (pre) q = pre.progress;      /* selalu baca posisi terbaru dari kedua trigger (aman saat reload di tengah halaman) */
+        if (pin) p = pin.progress;
         var v = clamp(q / 0.8);
         window.__taglineV = v;
         if (window.__taglineScrub) window.__taglineScrub(v);
@@ -176,15 +179,19 @@
           if (stops[1]) setText(stops[1], f && lp >= 0.5);
         }
       }
-      var pre = ScrollTrigger.create({
+      pre = ScrollTrigger.create({
         trigger: intro, start: 0, end: mobile ? "top 9%" : "top 12%",
         onUpdate: function (self) { q = self.progress; apply(self.direction); }
       });
-      var pin = ScrollTrigger.create({
+      pin = ScrollTrigger.create({
         trigger: intro, start: mobile ? "top 9%" : "top 12%", end: mobile ? "+=300%" : "+=300%", pin: true, anticipatePin: 1,
         onUpdate: function (self) { p = self.progress; apply(self.direction); }
       });
+      function onRefresh() { apply(0); }
+      ScrollTrigger.addEventListener("refresh", onRefresh);
+      apply(0);
       return function () {
+        ScrollTrigger.removeEventListener("refresh", onRefresh);
         form.kill(); gsap.set(track, { clearProps: "clipPath" });
         route.classList.remove("is-formed"); window.__taglineV = 0; if (window.__taglineScrub) window.__taglineScrub(0); resetAll();
       };
