@@ -275,6 +275,30 @@
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); });
   })();
 
+  /* Bagian pendaftaran: percikan piksel hijau (lebih terang/gelap) yang menjarang menjauhi tepi atas & bawah */
+  (function () {
+    var cta = document.querySelector(".cta"), cv = cta && cta.querySelector(".cta__pix");
+    if (!cv) return;
+    var ctx = cv.getContext("2d");
+    function paint() {
+      var W = cv.width = cta.clientWidth, H = cv.height = cta.clientHeight, cell = W < 700 ? 22 : 32, band = Math.min(H * 0.42, 260);
+      var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }   // acak tetap, tidak berkedip tiap resize
+      ctx.clearRect(0, 0, W, H);
+      for (var y = 0; y < H; y += cell) for (var x = 0; x < W; x += cell) {
+        var d = Math.min(y, H - y - cell);   // jarak ke tepi atas/bawah terdekat
+        if (d >= band) { rnd(); rnd(); continue; }
+        var pr = Math.pow(1 - d / band, 2.4) * 0.5;
+        if (rnd() < pr) {
+          var s = cell * (0.35 + rnd() * 0.5);
+          ctx.fillStyle = rnd() < 0.5 ? "#b4ff5c" : "#7ee016";
+          ctx.fillRect(x + (cell - s) / 2, y + (cell - s) / 2, s, s);
+        } else rnd();
+      }
+    }
+    paint();
+    ScrollTrigger.addEventListener("refresh", paint);
+  })();
+
   /* Tombol CTA magnetik */
   var btn = document.querySelector("[data-magnetic]");
   if (btn && window.matchMedia("(hover: hover)").matches) {

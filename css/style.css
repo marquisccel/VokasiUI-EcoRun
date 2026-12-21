@@ -274,17 +274,28 @@ body {
 .statement__text .w { display: inline-block; opacity: 0; }
 
 /* ---------- CTA ---------- */
-.cta, .cta.container { max-width: none; width: 100%; margin: 0; padding: clamp(72px, 10vw, 140px) 20px clamp(88px, 11vw, 150px); text-align: center; background: var(--lime); position: relative; z-index: 6; }
+.cta, .cta.container { max-width: none; width: 100%; margin: -14vh 0 0; padding: clamp(56px, 7vw, 96px) 20px clamp(80px, 9vw, 130px); text-align: center; background: var(--lime); position: relative; z-index: 6; overflow: hidden; }
+.cta > *:not(.cta__pix) { position: relative; z-index: 1; }
+.cta__pix { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.cta__info { list-style: none; margin: 0 auto clamp(36px, 5vw, 56px); padding: 0; display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.chip {
+  --st: 4px; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 16px 30px; min-width: 190px;
+  background: var(--blue-deep);
+  clip-path: polygon(0 calc(var(--st) * 2), var(--st) calc(var(--st) * 2), var(--st) var(--st), calc(var(--st) * 2) var(--st), calc(var(--st) * 2) 0, calc(100% - var(--st) * 2) 0, calc(100% - var(--st) * 2) var(--st), calc(100% - var(--st)) var(--st), calc(100% - var(--st)) calc(var(--st) * 2), 100% calc(var(--st) * 2), 100% calc(100% - var(--st) * 2), calc(100% - var(--st)) calc(100% - var(--st) * 2), calc(100% - var(--st)) calc(100% - var(--st)), calc(100% - var(--st) * 2) calc(100% - var(--st)), calc(100% - var(--st) * 2) 100%, calc(var(--st) * 2) 100%, calc(var(--st) * 2) calc(100% - var(--st)), var(--st) calc(100% - var(--st)), var(--st) calc(100% - var(--st) * 2), 0 calc(100% - var(--st) * 2));
+}
+.chip::before { content: ""; position: absolute; inset: 3px; background: #b4ff5c; clip-path: inherit; z-index: -1; }
+.chip__k { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(11, 18, 51, 0.65); }
+.chip__v { font-family: "Archivo", system-ui, sans-serif; font-size: clamp(1.05rem, 1.7vw, 1.3rem); font-weight: 800; color: var(--blue-deep); }
 .cta__title { margin: 0; font-family: "Archivo", system-ui, sans-serif; font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.01em; color: var(--blue-deep); }
 .cta__line { position: relative; width: min(100%, 1000px); height: 5px; margin: clamp(22px, 3vw, 34px) auto clamp(40px, 5vw, 60px); background: var(--blue-deep); }
 .cta__line::after { content: ""; position: absolute; left: 50%; top: 100%; width: 22px; height: 22px; background: var(--lime); border-right: 5px solid var(--blue-deep); border-bottom: 5px solid var(--blue-deep); transform: translate(-50%, -14px) rotate(45deg); }
 
 /* Tombol: aerodinamis, condong ke depan seperti pelari; hover = warna menyapu dari kiri ke kanan, bersih tanpa getar */
 .btn {
-  --lean: 22px;
+  --lean: 28px;
   position: relative; display: inline-flex; align-items: center; gap: 16px; overflow: hidden;
-  padding: 22px 64px;
-  font-family: inherit; font-size: clamp(1rem, 1.8vw, 1.15rem); font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
+  padding: 28px 88px;
+  font-family: inherit; font-size: clamp(1.1rem, 2vw, 1.35rem); font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
   color: #fff;
   background: linear-gradient(#fff, #fff) 0 0 / 0% 100% no-repeat, #0b1233;
   clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
