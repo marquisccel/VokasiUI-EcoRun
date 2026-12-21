@@ -291,10 +291,4 @@
     scale: 0.6, opacity: 0, duration: 0.9, ease: "back.out(1.7)",
     scrollTrigger: { trigger: ".btn", start: "top 92%" }
   });
-
-  /* Footer: teks besar naik */
-  gsap.from(".site-footer__big", {
-    yPercent: 40, opacity: 0, duration: 1.2, ease: "power3.out",
-    scrollTrigger: { trigger: ".site-footer", start: "top 90%" }
-  });
 })();

@@ -283,7 +283,7 @@ body {
 .btn {
   --lean: 22px;
   position: relative; display: inline-flex; align-items: center; gap: 16px; overflow: hidden;
-  padding: 22px 60px 22px 70px;
+  padding: 22px 64px;
   font-family: inherit; font-size: clamp(1rem, 1.8vw, 1.15rem); font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
   color: #fff;
   background: linear-gradient(#fff, #fff) 0 0 / 0% 100% no-repeat, #0b1233;
@@ -292,38 +292,20 @@ body {
   will-change: transform;
 }
 /* garis kecepatan di sisi kiri */
-.btn::before, .btn::after { content: ""; position: absolute; left: 34px; height: 3px; background: var(--lime); transform: skewX(-38deg); transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s; }
-.btn::before { top: calc(50% - 7px); width: 20px; }
-.btn::after { top: calc(50% + 4px); width: 12px; }
 .btn:hover, .btn:focus-visible { color: #0b1233; background-size: 100% 100%; }
-.btn:hover::before, .btn:focus-visible::before { width: 30px; background: #0b1233; }
-.btn:hover::after, .btn:focus-visible::after { width: 20px; background: #0b1233; }
 .btn:active { transform: scale(0.98); }
-.btn__label, .btn__arrow { position: relative; z-index: 1; }
-.btn__arrow { transition: transform 0.25s; }
-.btn:hover .btn__arrow { transform: translateX(8px); }
-.btn:focus-visible { outline: none; }
+.btn__label, .btn:hover .btn:focus-visible { outline: none; }
 
 /* ---------- Footer ---------- */
-.site-footer {
-  position: relative; overflow: hidden;
-  padding: clamp(24px, 4vw, 56px) 20px 28px;
-  text-align: center;
-  color: var(--blue-deep);
-  background: var(--lime);   /* menyatu dengan bagian pendaftaran di atasnya */
-}
-.site-footer__big {
-  font-size: clamp(4rem, 22vw, 17rem);
-  font-weight: 900; font-stretch: 112%;
-  line-height: 0.85; letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 2px rgba(11, 18, 51, 0.35);
-  white-space: nowrap;
-  user-select: none;
-}
-.site-footer__meta { margin-top: 28px; padding-top: 20px; border-top: 3px solid var(--blue-deep); }
-.site-footer p { margin: 0; font-weight: 800; letter-spacing: 0.02em; }
-.site-footer .small { margin-top: 4px; font-size: 0.8rem; font-weight: 500; opacity: 0.8; }
+.site-footer { background: var(--lime); color: var(--blue-deep); padding: 0 clamp(20px, 4vw, 56px) clamp(22px, 3vw, 34px); }
+.site-footer__row { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; padding-top: 22px; border-top: 3px solid var(--blue-deep); }
+.site-footer__ig { display: inline-flex; align-items: center; gap: 10px; color: var(--blue-deep); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+.site-footer__ig strong { font-weight: 800; border-bottom: 2px solid transparent; transition: border-color 0.25s; }
+.site-footer__ig svg { transition: transform 0.25s; }
+.site-footer__ig:hover strong, .site-footer__ig:focus-visible strong { border-bottom-color: var(--blue-deep); }
+.site-footer__ig:hover svg, .site-footer__ig:focus-visible svg { transform: scale(1.12); }
+.site-footer__copy { margin: 0; font-size: 0.85rem; font-weight: 500; }
+@media (max-width: 560px) { .site-footer__row { justify-content: center; text-align: center; } }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
