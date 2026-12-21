@@ -10,6 +10,11 @@
 
   gsap.registerPlugin(ScrollTrigger);
 
+  /* Setelah reload selalu mulai dari atas: memulihkan posisi scroll di tengah panggung yang di-pin membuat
+     tata letak/judul/garis tidak sinkron di sebagian browser (mis. Brave) */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
+
   /* Header: masuk dengan zoom halus */
   var img = document.querySelector(".site-header img");
   gsap.from(img, { scale: 1.12, duration: 1.6, ease: "power3.out" });
