@@ -285,8 +285,9 @@ body {
 .cta__fl { position: absolute; z-index: 0; left: var(--x); top: var(--y); width: var(--s); height: var(--s); pointer-events: none; background: var(--c); border: var(--b, 0) solid #5fc400; animation: flt var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
 @keyframes flt { from { transform: translate(0, 6px) rotate(0deg); } to { transform: translate(var(--dx, 4px), -14px) rotate(var(--r, 8deg)); } }
 @media (prefers-reduced-motion: reduce) { .cta__fl { animation: none; } }
-.cta__title { margin: 0; font-family: "Archivo", system-ui, sans-serif; font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.01em; color: var(--blue-deep); }
-.cta__line { position: relative; width: min(100%, 1000px); height: 5px; margin: clamp(22px, 3vw, 34px) auto clamp(36px, 4.5vw, 52px); background: var(--blue-deep); }
+.cta__meta { margin: clamp(28px, 4vw, 44px) 0 0; font-size: clamp(0.75rem, 1.2vw, 0.95rem); font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue-deep); }
+.cta__title { margin: 0; font-family: "Archivo", system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: 1.05; letter-spacing: -0.02em; color: var(--blue-deep); }
+.cta__line { position: relative; width: min(100%, 1200px); height: 5px; margin: clamp(22px, 3vw, 34px) auto clamp(36px, 4.5vw, 52px); background: var(--blue-deep); }
 .cta__line::after { content: ""; position: absolute; left: 50%; top: 100%; width: 22px; height: 22px; background: var(--lime); border-right: 5px solid var(--blue-deep); border-bottom: 5px solid var(--blue-deep); transform: translate(-50%, -14px) rotate(45deg); }
 
 /* Tombol: aerodinamis, condong ke depan seperti pelari; hover = warna menyapu dari kiri ke kanan, bersih tanpa getar */

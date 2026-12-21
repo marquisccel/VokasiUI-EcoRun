@@ -311,14 +311,14 @@
     ScrollTrigger.addEventListener("refresh", build);
     // satu panggung menempel: narasi tampil otomatis; lalu (mengikuti scroll) narasi memudar dan bagian pendaftaran muncul
     var cta = sec.querySelector(".cta"), panel = sec.querySelector(".statement__panel");
-    var items = cta ? cta.querySelectorAll(".cta__title, .cta__line, .btn") : [], fl = cta ? cta.querySelectorAll(".cta__fl") : [];
+    var items = cta ? cta.querySelectorAll(".cta__title, .cta__line, .btn, .cta__meta") : [], fl = cta ? cta.querySelectorAll(".cta__fl") : [];
     gsap.set(items, { opacity: 0, y: 36 });
     gsap.set(fl, { opacity: 0 });
     // timeline transisi (narasi memudar → pendaftaran masuk) tidak langsung terikat scroll: dijaga supaya baru jalan
     // setelah narasi selesai muncul, lalu mengejar posisi scroll dengan halus (tidak ada konten yang tiba-tiba lenyap)
     var tl = gsap.timeline({ paused: true });
     tl.to(panel, { opacity: 0, y: -60, duration: 0.4, ease: "power2.in" })
-      .to(items, { opacity: 1, y: 0, duration: 0.4, stagger: 0.1, ease: "power3.out" }, 0.3)
+      .to(items, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.3)
       .fromTo(cta.querySelector(".btn"), { scale: 0.86 }, { scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 0.5)
       .to(fl, { opacity: 1, duration: 0.4, stagger: 0.03 }, 0.45);
     var pos = { v: 0 }, st1;
