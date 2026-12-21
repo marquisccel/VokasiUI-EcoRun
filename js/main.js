@@ -223,7 +223,7 @@
     var sec = document.querySelector(".statement"), cv = sec && sec.querySelector(".statement__fill");
     var st = document.querySelector("[data-words]");
     if (!sec || !cv || !st) return;
-    var ctx = cv.getContext("2d"), cell, cols, rows, thr, W, H, prog = 0, FILL = 0.6;
+    var ctx = cv.getContext("2d"), cell, cols, rows, thr, W, H, prog = 0, FILL = 0.62;
 
     function build() {
       W = cv.width = sec.clientWidth; H = cv.height = sec.clientHeight;
@@ -252,16 +252,20 @@
     var ws = st.querySelectorAll(".w");
 
     build();
-    var tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: sec, start: "top top", end: "+=260%", pin: true, scrub: true, anticipatePin: 1,
-        onRefresh: function () { build(); }
+    // narasi tidak ikut scroll: muncul otomatis begitu layar penuh hijau, hilang lagi bila scroll kembali
+    var reveal = gsap.to(ws, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.045, paused: true });
+    gsap.set(ws, { y: 14 });
+    var shown = false;
+    ScrollTrigger.create({
+      trigger: sec, start: "top top", end: "+=170%", pin: true, anticipatePin: 1,
+      onRefresh: function () { build(); },
+      onUpdate: function (self) {
+        var q = Math.min(1, self.progress / FILL);
+        if (q !== prog) { prog = q; draw(); }
+        var full = q >= 1;
+        if (full !== shown) { shown = full; full ? reveal.timeScale(1).play() : reveal.timeScale(2.5).reverse(); }
       }
     });
-    var o = { p: 0 };
-    tl.to(o, { p: 1, duration: FILL, ease: "none", onUpdate: function () { prog = o.p; draw(); } })
-      .to(ws, { opacity: 1, ease: "none", stagger: 0.03, duration: 0.25 }, FILL + 0.05)
-      .to({}, { duration: 0.1 });
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); });
   })();
 

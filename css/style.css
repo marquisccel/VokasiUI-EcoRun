@@ -49,7 +49,7 @@ body {
 /* ---------- Body ---------- */
 .site-body {
   position: relative;
-  padding: clamp(72px, 11vw, 140px) 0 clamp(72px, 10vw, 130px);
+  padding: clamp(72px, 11vw, 140px) 0 0;
   /* putih, menyambung dari strip putih di dasar banner; semburat lime & biru sangat halus */
   background:
     radial-gradient(800px 500px at 0% 100%, rgba(26, 47, 255, 0.07), transparent 70%),
@@ -200,7 +200,7 @@ body {
 @media (prefers-reduced-motion: reduce) { .route__specks { animation: none; } }
 .route__stop--finish .route__body { padding: 0; }
 .route__stop--finish .route__body::before, .route__stop--finish .route__body::after, .route__stop--finish .route__specks { display: none; }
-.route__label { position: absolute; top: calc(var(--dot) + 12px); left: calc(var(--dot) / 2); transform: translateX(-50%); white-space: nowrap; margin: 0; padding: 0 0 0 0.22em; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue); }
+.route__label { position: absolute; top: calc(var(--dot) + 12px); left: calc(var(--dot) / 2); transform: translateX(-50%); white-space: nowrap; margin: 0; padding: 0 0 0 0.22em; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--blue-deep); }
 .route__stop--finish .route__label { color: var(--ink); left: auto; right: calc(var(--dot) / 2); transform: translateX(50%); }
 .route__stop--mid .route__label { left: 50%; }
 .route__stop--finish .route__body { display: none; }
@@ -273,7 +273,7 @@ body {
 .statement__text .w { display: inline-block; opacity: 0; }
 
 /* ---------- CTA ---------- */
-.cta { margin-top: clamp(64px, 9vw, 120px); text-align: center; }
+.cta, .cta.container { max-width: none; width: 100%; margin: 0; padding: clamp(72px, 10vw, 140px) 20px clamp(88px, 11vw, 150px); text-align: center; background: var(--lime); position: relative; z-index: 6; }
 .cta__date { margin: 0 0 28px; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue); }
 
 .btn {
