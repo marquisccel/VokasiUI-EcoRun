@@ -296,7 +296,7 @@
     st.innerHTML = words.map(function (w) { return '<span class="w" aria-hidden="true">' + w + "</span>"; }).join(" ");
     var ws = st.querySelectorAll(".w");
     gsap.set(ws, { y: 14 });
-    var reveal = gsap.to(ws, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.045, paused: true });
+    var reveal = gsap.to(ws, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.03, paused: true, onComplete: function () { drive(); } });
 
     build();
     var pinned = false;
@@ -314,20 +314,28 @@
     var items = cta ? cta.querySelectorAll(".cta__title, .cta__line, .btn") : [], fl = cta ? cta.querySelectorAll(".cta__fl") : [];
     gsap.set(items, { opacity: 0, y: 36 });
     gsap.set(fl, { opacity: 0 });
-    var tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: sec, start: "top top", end: "+=120%", pin: true, anticipatePin: 1, scrub: 0.6,
-        onEnter: function () { pinned = true; sec.classList.add("is-pinned"); show(); reveal.timeScale(1).play(); },
-        onLeaveBack: function () { pinned = false; sec.classList.remove("is-pinned"); show(); reveal.timeScale(2.5).reverse(); },
-        onUpdate: function (self) { sec.classList.toggle("is-cta", self.progress > 0.62); }
-      }
+    // timeline transisi (narasi memudar → pendaftaran masuk) tidak langsung terikat scroll: dijaga supaya baru jalan
+    // setelah narasi selesai muncul, lalu mengejar posisi scroll dengan halus (tidak ada konten yang tiba-tiba lenyap)
+    var tl = gsap.timeline({ paused: true });
+    tl.to(panel, { opacity: 0, y: -60, duration: 0.4, ease: "power2.in" })
+      .to(items, { opacity: 1, y: 0, duration: 0.4, stagger: 0.1, ease: "power3.out" }, 0.3)
+      .fromTo(cta.querySelector(".btn"), { scale: 0.86 }, { scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 0.5)
+      .to(fl, { opacity: 1, duration: 0.4, stagger: 0.03 }, 0.45);
+    var pos = { v: 0 }, st1;
+    function drive() {
+      if (!st1) return;
+      var ready = reveal.progress() >= 1 || reveal.reversed() && reveal.progress() === 0;
+      var want = ready ? Math.min(1, Math.max(0, (st1.progress - 0.28) / 0.6)) : 0;
+      gsap.to(pos, { v: want, duration: 0.7, ease: "power2.out", overwrite: true, onUpdate: function () {
+        tl.progress(pos.v); sec.classList.toggle("is-cta", pos.v > 0.55);
+      } });
+    }
+    st1 = ScrollTrigger.create({
+      trigger: sec, start: "top top", end: "+=140%", pin: true, anticipatePin: 1,
+      onEnter: function () { pinned = true; sec.classList.add("is-pinned"); show(); reveal.timeScale(1).play(); },
+      onLeaveBack: function () { pinned = false; sec.classList.remove("is-pinned"); show(); reveal.timeScale(2.5).reverse(); },
+      onUpdate: drive
     });
-    tl.to({}, { duration: 0.18 })                                                            // tahan: waktu membaca narasi
-      .to(panel, { opacity: 0, y: -60, duration: 0.3, ease: "power2.in" })                   // narasi naik & memudar
-      .to(items, { opacity: 1, y: 0, duration: 0.3, stagger: 0.09, ease: "power3.out" }, 0.42)
-      .fromTo(cta.querySelector(".btn"), { scale: 0.86 }, { scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 0.6)
-      .to(fl, { opacity: 1, duration: 0.3, stagger: 0.03 }, 0.55)
-      .to({}, { duration: 0.14 });                                                            // tahan: tombol terlihat jelas
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); });
   })();
 
