@@ -275,24 +275,23 @@
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); });
   })();
 
-  /* Bagian pendaftaran: percikan piksel hijau (lebih terang/gelap) yang menjarang menjauhi tepi atas & bawah */
+  /* Bagian pendaftaran: tepi bawah berpola piksel rapi (dithering teratur) yang memudar ke atas */
   (function () {
     var cta = document.querySelector(".cta"), cv = cta && cta.querySelector(".cta__pix");
     if (!cv) return;
-    var ctx = cv.getContext("2d");
+    var ctx = cv.getContext("2d"), BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
     function paint() {
-      var W = cv.width = cta.clientWidth, H = cv.height = cta.clientHeight, cell = W < 700 ? 22 : 32, band = Math.min(H * 0.42, 260);
-      var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }   // acak tetap, tidak berkedip tiap resize
+      var W = cv.width = cta.clientWidth, H = cv.height = cta.clientHeight, cell = W < 700 ? 20 : 28, rows = 4;
       ctx.clearRect(0, 0, W, H);
-      for (var y = 0; y < H; y += cell) for (var x = 0; x < W; x += cell) {
-        var d = Math.min(y, H - y - cell);   // jarak ke tepi atas/bawah terdekat
-        if (d >= band) { rnd(); rnd(); continue; }
-        var pr = Math.pow(1 - d / band, 2.4) * 0.5;
-        if (rnd() < pr) {
-          var s = cell * (0.35 + rnd() * 0.5);
-          ctx.fillStyle = rnd() < 0.5 ? "#b4ff5c" : "#7ee016";
-          ctx.fillRect(x + (cell - s) / 2, y + (cell - s) / 2, s, s);
-        } else rnd();
+      var cols = Math.ceil(W / cell), x0 = Math.round((W - cols * cell) / 2);
+      for (var r = 0; r < rows; r++) {
+        var y = H - (r + 1) * cell, keep = 1 - r / rows;   // makin ke atas makin jarang
+        for (var x = 0; x < cols; x++) {
+          if ((BAYER[(r % 4) * 4 + (x % 4)] + 0.5) / 16 < keep) {
+            ctx.fillStyle = (x + r) % 2 ? "#b4ff5c" : "#86e61f";
+            ctx.fillRect(x0 + x * cell + 2, y + 2, cell - 4, cell - 4);
+          }
+        }
       }
     }
     paint();
