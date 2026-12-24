@@ -185,23 +185,18 @@
 
     /* HP: pastikan slogan + garis + kartu terpanjang muat di layar. Bila tidak, teks kartu diperkecil;
        sisa ruang (slack) membatasi seberapa jauh konten boleh turun saat menempel */
-    var slack = Infinity, lead = 0;   /* lead: HP, slogan diturunkan ke tengah ruang kosong pada tampilan awal */
+    var slack = Infinity;
+    /* HP tegak: tampilan awal sudah memuat garis start dan kartu pertama; scroll tinggal menjalankan pelari */
+    var TALL = "(max-width: 560px) and (orientation: portrait)";
     var cue = document.createElement("div");
     cue.className = "scroll-cue"; cue.setAttribute("aria-hidden", "true");
     cue.innerHTML = "<span>Scroll</span><i></i>";
     document.body.appendChild(cue);
-    /* HP: isi ruang di bawah slogan pada tampilan awal (tema, jarak lomba, pelari di lintasan); memudar saat di-scroll */
-    var extra = document.createElement("div");
-    extra.className = "hero-extra";
-    extra.innerHTML = '<p class="hero-extra__theme">Zero Plastic Waste Run</p>' +
-      '<div class="hero-extra__km"><span>5K</span><span>10K</span></div>' +
-      '<div class="hero-extra__lane" aria-hidden="true"><img src="assets/runner-run.png" alt=""><i></i></div>';
-    document.body.appendChild(extra);
     function pageTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
     function fit() {
       route.style.removeProperty("--pfs");
-      slack = Infinity; lead = 0;
-      var tall = window.matchMedia("(max-width: 560px) and (orientation: portrait)").matches;
+      slack = Infinity;
+      var tall = window.matchMedia(TALL).matches;
       var avail = window.innerHeight * 0.98 - (tall ? 62 : 14);   /* HP tegak: sisakan tempat penanda scroll */
       var bodies = route.querySelectorAll(".route__stop:not(.route__stop--finish) .route__body");
       function need() {
@@ -209,19 +204,13 @@
         Array.prototype.forEach.call(bodies, function (b) { n = Math.max(n, pageTop(b) + b.offsetHeight - pageTop(intro)); });
         return n;
       }
-      var h = need();
-      var p0 = route.querySelector(".route__body p");
-      for (var fs = parseFloat(getComputedStyle(p0).fontSize) - 0.5; h > avail && fs >= 12; fs -= 0.5) { route.style.setProperty("--pfs", fs + "px"); h = need(); }
-      slack = Math.max(0, avail - h);
-      lead = 0;
-      if (window.matchMedia("(max-width: 560px) and (orientation: portrait)").matches) {
-        var tag = intro.querySelector(".tagline");
-        var free = window.innerHeight - pageTop(tag) - tag.offsetHeight - 70;   /* 70px untuk penanda scroll */
-        lead = Math.max(0, Math.min(24, free * 0.08));
-        extra.style.top = (pageTop(tag) + tag.offsetHeight + lead) + "px";
-        extra.style.height = Math.max(0, free - lead) + "px";
-        extra.classList.toggle("is-short", free - lead < 230);
+      /* true bila kartu terpanjang tidak muat saat menempel, atau (HP) kartu pertama tidak muat di layar awal */
+      function over() {
+        return need() > avail || (tall && pageTop(bodies[0]) + bodies[0].offsetHeight > window.innerHeight - 56);
       }
+      var p0 = route.querySelector(".route__body p");
+      for (var fs = parseFloat(getComputedStyle(p0).fontSize) - 0.5; over() && fs >= 12; fs -= 0.5) route.style.setProperty("--pfs", fs + "px");
+      slack = Math.max(0, avail - need());
     }
     ScrollTrigger.addEventListener("refreshInit", fit);
 
@@ -235,16 +224,16 @@
         if (pin) p = pin.progress;
         /* HP/tablet: turunkan setengah sisa ruang supaya berada di tengah; desktop seperti semula (dibatasi ruang yang ada) */
         var drop = window.matchMedia(PHONE).matches ? Math.min(220, slack / 2) : Math.min(150, window.innerHeight * 0.11, slack);
-        var sh = ((1 - clamp(q)) * lead + clamp(q) * drop).toFixed(1);
-        extra.style.opacity = Math.max(0, 1 - clamp(q) * 1.7);
+        var sh = (clamp(q) * drop).toFixed(1);
         if (sh !== shiftPx) { shiftPx = sh; for (var ci = 0; ci < intro.children.length; ci++) intro.children[ci].style.translate = "0 " + sh + "px"; }
         var v = 0;   /* slogan tetap ada; garis start terbentuk di bawahnya setelah header lewat */
         window.__taglineV = v;
         if (window.__taglineScrub) window.__taglineScrub(v);
-        form.progress(clamp((p - 0.03) / 0.09));
-        var f = p >= 0.12;
+        var tall = window.matchMedia(TALL).matches;
+        form.progress(tall ? 1 : clamp((p - 0.03) / 0.09));
+        var f = tall || p >= 0.12;
         if (f !== formed) { formed = f; route.classList.toggle("is-formed", f); }
-        var lp = clamp((p - 0.12) / 0.62);   /* lari selesai di p≈0.74; sisanya untuk piksel hijau (layar tetap menempel) */
+        var lp = tall ? clamp((p - 0.02) / 0.72) : clamp((p - 0.12) / 0.62);   /* lari selesai di p≈0.74; sisanya untuk piksel hijau (layar tetap menempel) */
         if (window.__fill) window.__fill(clamp((p - 0.78) / 0.22));
         setP(lp);
         nudge(lp, dir);
