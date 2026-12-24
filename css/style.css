@@ -379,6 +379,42 @@ body {
   .site-footer__ig { font-size: 1.05rem; }
 }
 
+/* ---------- HP tegak ---------- */
+.scroll-cue { display: none; }
+@media (max-width: 560px) and (orientation: portrait) {
+  /* penanda scroll di dasar layar pertama */
+  .scroll-cue { display: flex; position: fixed; left: 0; right: 0; bottom: 22px; z-index: 4; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.32em; text-indent: 0.32em; text-transform: uppercase; color: var(--blue-deep); }
+  .scroll-cue i { width: 10px; height: 10px; border-right: 3px solid var(--blue); border-bottom: 3px solid var(--blue); transform: rotate(45deg); animation: cue 1.4s ease-in-out infinite; }
+
+  /* pendaftaran: skala lebih tenang, jarak seragam */
+  .js .statement .cta { padding: 0 24px 84px; }
+  .cta__title { font-size: clamp(1.55rem, 7.4vw, 2rem); }
+  .cta__line { width: min(100%, 300px); height: 3px; margin: 18px auto 30px; }
+  .cta__line::after { width: 14px; height: 14px; border-width: 0 3px 3px 0; transform: translate(-50%, -9px) rotate(45deg); }
+  .btn { padding: 17px 48px; font-size: 0.95rem; --lean: 16px; }
+  .cta__meta { flex-direction: row; justify-content: center; gap: 0; margin-top: 26px; font-size: clamp(8.5px, 2.45vw, 11px); letter-spacing: 0.05em; }
+  .cta__meta i { display: inline; margin: 0 0.55em; }
+
+  .site-footer { padding: 0 24px 20px; }
+  .site-footer__row { flex-direction: column; gap: 8px; padding-top: 16px; border-top-width: 1px; }
+  .site-footer__ig { font-size: 0.85rem; gap: 8px; }
+  .site-footer__ig svg { width: 18px; height: 18px; }
+  .site-footer__copy { font-size: 0.68rem; opacity: 0.75; }
+
+  /* kotak piksel: dua gugus atas (kiri & kanan) dan dua gugus bawah, tengah dibiarkan bersih */
+  .cta__fl:nth-of-type(n) { display: none; }
+  .cta__fl:nth-of-type(1) { display: block; left: 9%; top: 13%; width: 22px; height: 22px; }
+  .cta__fl:nth-of-type(2) { display: block; left: 18%; top: 19%; width: 8px; height: 8px; }
+  .cta__fl:nth-of-type(6) { display: block; left: 84%; top: 9%; width: 9px; height: 9px; }
+  .cta__fl:nth-of-type(7) { display: block; left: 77%; top: 17%; width: 18px; height: 18px; }
+  .cta__fl:nth-of-type(3) { display: block; left: 12%; top: 69%; width: 12px; height: 12px; }
+  .cta__fl:nth-of-type(5) { display: block; left: 22%; top: 75%; width: 7px; height: 7px; }
+  .cta__fl:nth-of-type(9) { display: block; left: 80%; top: 70%; width: 22px; height: 22px; }
+  .cta__fl:nth-of-type(10) { display: block; left: 71%; top: 77%; width: 8px; height: 8px; }
+}
+@keyframes cue { 0%, 100% { translate: 0 0; } 50% { translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .scroll-cue i { animation: none; } }
+
 /* HP mendatar: semua isi pendaftaran + footer harus muat dalam tinggi yang pendek */
 @media (max-height: 500px) and (orientation: landscape) {
   .js .statement .cta { padding-bottom: 56px; }

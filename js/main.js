@@ -185,11 +185,16 @@
 
     /* HP: pastikan slogan + garis + kartu terpanjang muat di layar. Bila tidak, teks kartu diperkecil;
        sisa ruang (slack) membatasi seberapa jauh konten boleh turun saat menempel */
-    var slack = Infinity;
+    var slack = Infinity, lead = 0;   /* lead: HP, slogan diturunkan ke tengah ruang kosong pada tampilan awal */
+    var cue = document.createElement("div");
+    cue.className = "scroll-cue"; cue.setAttribute("aria-hidden", "true");
+    cue.innerHTML = "<span>Scroll</span><i></i>";
+    document.body.appendChild(cue);
+    window.addEventListener("scroll", function () { cue.style.opacity = Math.max(0, 1 - window.scrollY / 90); }, { passive: true });
     function pageTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
     function fit() {
       route.style.removeProperty("--pfs");
-      slack = Infinity;
+      slack = Infinity; lead = 0;
       var avail = window.innerHeight * 0.98 - 14;
       var bodies = route.querySelectorAll(".route__stop:not(.route__stop--finish) .route__body");
       function need() {
@@ -201,6 +206,12 @@
       var p0 = route.querySelector(".route__body p");
       for (var fs = parseFloat(getComputedStyle(p0).fontSize) - 0.5; h > avail && fs >= 12; fs -= 0.5) { route.style.setProperty("--pfs", fs + "px"); h = need(); }
       slack = Math.max(0, avail - h);
+      lead = 0;
+      if (window.matchMedia("(max-width: 560px) and (orientation: portrait)").matches) {
+        var tag = intro.querySelector(".tagline");
+        var free = window.innerHeight - pageTop(tag) - tag.offsetHeight - 80;   /* 80px untuk penanda scroll */
+        lead = Math.max(0, free * 0.42);
+      }
     }
     ScrollTrigger.addEventListener("refreshInit", fit);
 
@@ -214,7 +225,7 @@
         if (pin) p = pin.progress;
         /* HP/tablet: turunkan setengah sisa ruang supaya berada di tengah; desktop seperti semula (dibatasi ruang yang ada) */
         var drop = window.matchMedia(PHONE).matches ? Math.min(220, slack / 2) : Math.min(150, window.innerHeight * 0.11, slack);
-        var sh = (clamp(q) * drop).toFixed(1);
+        var sh = ((1 - clamp(q)) * lead + clamp(q) * drop).toFixed(1);
         if (sh !== shiftPx) { shiftPx = sh; for (var ci = 0; ci < intro.children.length; ci++) intro.children[ci].style.translate = "0 " + sh + "px"; }
         var v = 0;   /* slogan tetap ada; garis start terbentuk di bawahnya setelah header lewat */
         window.__taglineV = v;
