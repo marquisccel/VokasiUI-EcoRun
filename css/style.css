@@ -249,7 +249,7 @@ body {
   .route__stop--finish .route__dot { left: auto; right: 0; }
   .route__km { right: clamp(24px, 2.4vw, 40px); top: calc(var(--dot) + 18px - 0.1em); font-size: clamp(7.5rem, 11vw, 13rem); }
   .route__stop--finish .route__km { position: relative; right: auto; top: auto; margin-top: 0.05em; }
-  .route__body p { font-size: clamp(0.98rem, 1.05vw, 1.12rem); }
+  .route__body p { font-size: var(--pfs, clamp(0.98rem, 1.05vw, 1.12rem)); }
   /* sebelum terbentuk: semuanya tersembunyi; penanda muncul berurutan mengikuti pembentukan garis */
   .js .route:not(.is-formed) .route__dot { opacity: 0; }
   .js .route__dot { transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, box-shadow 0.4s, opacity 0.3s; }
@@ -288,6 +288,8 @@ body {
 @keyframes flt { from { transform: translate(0, 6px) rotate(0deg); } to { transform: translate(var(--dx, 4px), -14px) rotate(var(--r, 8deg)); } }
 @media (prefers-reduced-motion: reduce) { .cta__fl { animation: none; } }
 .cta__meta { margin: clamp(28px, 4vw, 44px) 0 0; font-size: clamp(0.75rem, 1.2vw, 0.95rem); font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue-deep); }
+.cta__meta i { font-style: normal; margin: 0 0.6em; }
+.cta__meta span { white-space: nowrap; }
 .cta__title { margin: 0; font-family: "Archivo", system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: 1.05; letter-spacing: -0.02em; color: var(--blue-deep); }
 .cta__line { position: relative; width: min(100%, 1200px); height: 5px; margin: clamp(22px, 3vw, 34px) auto clamp(36px, 4.5vw, 52px); background: var(--blue-deep); }
 .cta__line::after { content: ""; position: absolute; left: 50%; top: 100%; width: 22px; height: 22px; background: var(--lime); border-right: 5px solid var(--blue-deep); border-bottom: 5px solid var(--blue-deep); transform: translate(-50%, -14px) rotate(45deg); }
@@ -321,7 +323,7 @@ body {
 @media (max-width: 560px) { .site-footer__row { justify-content: center; text-align: center; } }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) and (orientation: landscape) {
   /* HP/tablet: slogan besar hampir selebar layar; garis rute horizontal di atas, satu kartu teks berganti per checkpoint */
   .tagline { font-size: 26vw; white-space: normal; line-height: 0.92; }
   .tagline .line { display: block; }
@@ -331,13 +333,64 @@ body {
   .route__stop--mid { left: 0; }
   .route__stop--finish { width: var(--dot); left: auto; right: 0; padding: 0; min-height: 0; display: block; }
   .route__stop--finish .route__body, .route__stop--finish .route__label, .route__km { display: none; }
-  .route__body p { font-size: 0.97rem; line-height: 1.7; text-align: left; hyphens: none; }
+  .route__body p { font-size: var(--pfs, 0.97rem); line-height: 1.7; text-align: left; hyphens: none; }
+  .statement__fill { height: 100lvh; }
   .route__stop--mid .route__dot { left: calc(50% - var(--dot) / 2); }
   .route__stop--mid .route__label { left: 50%; }
   .btn { padding: 26px 58px; white-space: nowrap; font-size: 1.1rem; --lean: 22px; }
-  .cta__meta { letter-spacing: 0.12em; line-height: 1.7; }
+  .cta__meta { display: flex; flex-direction: column; align-items: center; gap: 2px; letter-spacing: 0.14em; line-height: 1.7; }
+  .cta__meta i { display: none; }
+  .cta__fl { width: calc(var(--s) * 0.75); height: calc(var(--s) * 0.75); }
+  .cta__fl:nth-of-type(13) { display: none; }
+  .cta__fl:nth-of-type(7) { top: 18%; }
   .route__sprite { transform: scale(0.62); }
   .route__sprite.is-back { transform: scale(-0.62, 0.62); }
+}
+
+/* HP pendek: rapatkan panggung agar kartu tidak terpotong */
+@media (max-width: 860px) and (max-height: 700px), (max-height: 500px) and (orientation: landscape) {
+  .tagline { font-size: min(25vw, 14vh); }
+  .route { --cpad: 16px; margin-top: 5vw; }
+  .route__stop { padding-top: calc(var(--dot) + 36px); }
+  .route__body p { line-height: 1.6; }
+  .statement__text { font-size: clamp(1.45rem, 6.4vw, 1.9rem); }
+  .cta__title { font-size: 1.9rem; }
+  .cta__line { margin: 18px auto 28px; }
+  .btn { padding: 20px 48px; }
+  .cta__meta { margin-top: 20px; }
+}
+
+/* Tablet mendatar / jendela kecil: dua kartu dibuat lebih lebar agar tidak memanjang ke bawah layar */
+@media (min-width: 861px) and (max-width: 1200px) {
+  .route__stop { width: 44%; }
+  .route__stop--finish { width: 20%; }
+  .route__body p { text-align: left; hyphens: none; }
+}
+
+/* Tablet tegak: teks dan tombol diperbesar agar tidak terlihat mungil di layar lebar */
+@media (min-width: 600px) and (max-width: 1100px) and (min-height: 800px) and (orientation: portrait) {
+  .route { --dot: 32px; --cpad: 32px; min-height: 480px; }
+  .route__body p { font-size: var(--pfs, 1.25rem); }
+  .route__label { font-size: 1rem; }
+  .statement__text { font-size: 2.7rem; }
+  .btn { padding: 30px 84px; font-size: 1.4rem; --lean: 30px; }
+  .cta__meta { flex-direction: row; font-size: 0.95rem; }
+  .cta__meta i { display: inline; }
+  .site-footer__ig { font-size: 1.05rem; }
+}
+
+/* HP mendatar: semua isi pendaftaran + footer harus muat dalam tinggi yang pendek */
+@media (max-height: 500px) and (orientation: landscape) {
+  .js .statement .cta { padding-bottom: 56px; }
+  .cta__title { font-size: 1.6rem; }
+  .cta__line { margin: 12px auto 20px; }
+  .btn { padding: 14px 44px; }
+  .cta__meta { flex-direction: row; margin-top: 14px; font-size: 0.68rem; }
+  .cta__meta i { display: inline; }
+  .site-footer { padding-bottom: 12px; }
+  .site-footer__row { padding-top: 10px; }
+  .statement__panel { padding: 3vh 0; }
+  .statement__text { font-size: clamp(1.15rem, 3.2vw, 1.7rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,6 +9,8 @@
   }
 
   gsap.registerPlugin(ScrollTrigger);
+  /* HP: address bar yang muncul/hilang mengubah tinggi layar; jangan hitung ulang pin karenanya (mencegah lompatan) */
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
   /* Setelah reload selalu mulai dari atas: memulihkan posisi scroll di tengah panggung yang di-pin membuat
      tata letak/judul/garis tidak sinkron di sebagian browser (mis. Brave) */
@@ -71,7 +73,9 @@
     var bar = route.querySelector(".route__progress");
     var track = route.querySelector(".route__track");
     var runner = route.querySelector(".route__runner");
-    var wide = window.matchMedia("(min-width: 861px)");
+    /* "HP": lebar sempit, ATAU layar pendek mendatar (HP dimiringkan). Harus sama dengan media query di style.css */
+    var PHONE = "(max-width: 860px), (max-height: 500px) and (orientation: landscape)";
+    var DESK = "(min-width: 861px) and (min-height: 501px), (min-width: 861px) and (orientation: portrait)";
 
     /* ikon pelari: lari + merayakan */
     var spr = document.createElement("div");
@@ -179,6 +183,27 @@
       stops.forEach(function (s) { setStop(s, false); });
     }
 
+    /* HP: pastikan slogan + garis + kartu terpanjang muat di layar. Bila tidak, teks kartu diperkecil;
+       sisa ruang (slack) membatasi seberapa jauh konten boleh turun saat menempel */
+    var slack = Infinity;
+    function pageTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
+    function fit() {
+      route.style.removeProperty("--pfs");
+      slack = Infinity;
+      var avail = window.innerHeight * 0.98 - 14;
+      var bodies = route.querySelectorAll(".route__stop:not(.route__stop--finish) .route__body");
+      function need() {
+        var n = 0;
+        Array.prototype.forEach.call(bodies, function (b) { n = Math.max(n, pageTop(b) + b.offsetHeight - pageTop(intro)); });
+        return n;
+      }
+      var h = need();
+      var p0 = route.querySelector(".route__body p");
+      for (var fs = parseFloat(getComputedStyle(p0).fontSize) - 0.5; h > avail && fs >= 12; fs -= 0.5) { route.style.setProperty("--pfs", fs + "px"); h = need(); }
+      slack = Math.max(0, avail - h);
+    }
+    ScrollTrigger.addEventListener("refreshInit", fit);
+
     function buildStage(mobile) {
       var form = gsap.fromTo(track, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "steps(72)", paused: true });
       var q = 0, p = 0, formed = false, pre, pin, shiftPx = "";
@@ -187,7 +212,9 @@
       function apply(dir) {
         if (pre) q = pre.progress;      /* selalu baca posisi terbaru dari kedua trigger (aman saat reload di tengah halaman) */
         if (pin) p = pin.progress;
-        var sh = (clamp(q) * Math.min(150, window.innerHeight * 0.11)).toFixed(1);
+        /* HP/tablet: turunkan setengah sisa ruang supaya berada di tengah; desktop seperti semula (dibatasi ruang yang ada) */
+        var drop = window.matchMedia(PHONE).matches ? Math.min(220, slack / 2) : Math.min(150, window.innerHeight * 0.11, slack);
+        var sh = (clamp(q) * drop).toFixed(1);
         if (sh !== shiftPx) { shiftPx = sh; for (var ci = 0; ci < intro.children.length; ci++) intro.children[ci].style.translate = "0 " + sh + "px"; }
         var v = 0;   /* slogan tetap ada; garis start terbentuk di bawahnya setelah header lewat */
         window.__taglineV = v;
@@ -211,15 +238,16 @@
         }
       }
       pre = ScrollTrigger.create({
-        trigger: intro, start: 0, end: "top 2%",
+        trigger: intro, start: 0, end: "top 2%", refreshPriority: 3,
         onUpdate: function (self) { q = self.progress; apply(self.direction); }
       });
       pin = ScrollTrigger.create({
-        trigger: intro, start: "top 2%", end: "+=420%", pin: true, anticipatePin: 1,
+        trigger: intro, start: "top 2%", end: "+=420%", pin: true, anticipatePin: 1, refreshPriority: 2,
         onUpdate: function (self) { p = self.progress; apply(self.direction); }
       });
       function onRefresh() { apply(0); }
       ScrollTrigger.addEventListener("refresh", onRefresh);
+      fit();
       apply(0);
       return function () {
         ScrollTrigger.removeEventListener("refresh", onRefresh);
@@ -228,8 +256,8 @@
       };
     }
     var mm = gsap.matchMedia();
-    mm.add("(min-width: 861px)", function () { return buildStage(false); });
-    mm.add("(max-width: 860px)", function () { return buildStage(true); });
+    mm.add(DESK, function () { return buildStage(false); });
+    mm.add(PHONE, function () { return buildStage(true); });
 
     /* spotlight lime mengikuti kursor di kartu */
     route.querySelectorAll(".route__body").forEach(function (b) {
@@ -268,9 +296,10 @@
     var sec = document.querySelector(".statement"), cv = document.querySelector(".statement__fill");
     var intro = document.querySelector(".intro"), st = document.querySelector("[data-words]");
     if (!sec || !cv || !st || !intro) return;
-    var ctx = cv.getContext("2d"), cell, cols, rows, thr, W, H, prog = 0;
+    var ctx = cv.getContext("2d"), cell, cols, rows, thr, W, H, prog = 0, lastW = 0, lastH = 0;
 
     function build() {
+      lastW = window.innerWidth; lastH = window.innerHeight;
       W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
       cell = Math.max(24, Math.round(W / (W < 700 ? 12 : 30)));
       cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
@@ -309,7 +338,7 @@
     function pull() { wrap.style.marginTop = -Math.round(window.innerHeight * 0.02 + intro.offsetHeight) + "px"; }
     ScrollTrigger.addEventListener("refreshInit", pull);
     pull();
-    ScrollTrigger.addEventListener("refresh", build);
+    ScrollTrigger.addEventListener("refresh", function () { if (window.innerWidth !== lastW || Math.abs(window.innerHeight - lastH) > 160) build(); });
     // satu panggung menempel: narasi tampil otomatis; lalu (mengikuti scroll) narasi memudar dan bagian pendaftaran muncul
     var cta = sec.querySelector(".cta"), panel = sec.querySelector(".statement__panel");
     var foot = sec.querySelector(".site-footer");
@@ -333,12 +362,14 @@
       } });
     }
     st1 = ScrollTrigger.create({
-      trigger: sec, start: "top top", end: "+=140%", pin: true, anticipatePin: 1,
+      trigger: sec, start: "top top", end: "+=140%", pin: true, anticipatePin: 1, refreshPriority: 1,
       onEnter: function () { pinned = true; sec.classList.add("is-pinned"); show(); reveal.timeScale(1).play(); },
       onLeaveBack: function () { pinned = false; sec.classList.remove("is-pinned"); show(); reveal.timeScale(2.5).reverse(); },
       onUpdate: drive
     });
-    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); });
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () {
+      if (window.innerWidth !== lastW || Math.abs(window.innerHeight - lastH) > 160) build();   // abaikan address bar HP
+    }, 200); });
   })();
 
   /* Tombol CTA magnetik */
