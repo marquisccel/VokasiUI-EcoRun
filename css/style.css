@@ -382,6 +382,9 @@ body {
 /* ---------- HP tegak ---------- */
 .scroll-cue { display: none; }
 @media (max-width: 560px) and (orientation: portrait) {
+  /* ruang biru di atas banner (poni/status bar HP); warnanya sambungan baris piksel teratas banner */
+  .site-header { padding-top: 30px; background: #144bff url("../assets/header-top.png") 0 0 / 100% 100% no-repeat; }
+  .site-header img { transform-origin: 50% 0; }
   /* penanda scroll di dasar layar pertama */
   .scroll-cue { display: flex; position: fixed; left: 0; right: 0; bottom: 34px; z-index: 7; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; font-size: 0.66rem; line-height: 1; font-weight: 800; letter-spacing: 0.32em; text-indent: 0.32em; text-transform: uppercase; color: #2f9e00; transition: opacity 0.2s, color 0.25s; }
   .scroll-cue i { width: 9px; height: 9px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg); animation: cue 1.4s ease-in-out infinite; }
