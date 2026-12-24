@@ -197,7 +197,7 @@
       route.style.removeProperty("--pfs");
       slack = Infinity;
       var tall = window.matchMedia(TALL).matches;
-      var avail = window.innerHeight * 0.98 - (tall ? 62 : 14);   /* HP tegak: sisakan tempat penanda scroll */
+      var avail = window.innerHeight * 0.98 - (tall ? 76 : 14);   /* HP tegak: sisakan tempat penanda scroll */
       var bodies = route.querySelectorAll(".route__stop:not(.route__stop--finish) .route__body");
       function need() {
         var n = 0;
@@ -206,7 +206,7 @@
       }
       /* true bila kartu terpanjang tidak muat saat menempel, atau (HP) kartu pertama tidak muat di layar awal */
       function over() {
-        return need() > avail || (tall && pageTop(bodies[0]) + bodies[0].offsetHeight > window.innerHeight - 56);
+        return need() > avail || (tall && pageTop(bodies[0]) + bodies[0].offsetHeight > window.innerHeight - 70);
       }
       var p0 = route.querySelector(".route__body p");
       for (var fs = parseFloat(getComputedStyle(p0).fontSize) - 0.5; over() && fs >= 12; fs -= 0.5) route.style.setProperty("--pfs", fs + "px");
@@ -340,7 +340,10 @@
 
     build();
     var pinned = false;
-    function show() { cv.style.display = (prog > 0 && !pinned) ? "block" : "none"; }
+    function show() {
+      cv.style.display = (prog > 0 && !pinned) ? "block" : "none";
+      document.body.classList.toggle("on-green", pinned || prog > 0.3);   /* warna penanda scroll mengikuti latar */
+    }
 
     // diisi dari panggung intro (saat masih menempel): v 0..1
     window.__fill = function (v) { if (v !== prog) { prog = v; draw(); } show(); };
@@ -370,6 +373,7 @@
       var want = ready ? Math.min(1, Math.max(0, (st1.progress - 0.28) / 0.6)) : 0;
       gsap.to(pos, { v: want, duration: 0.7, ease: "power2.out", overwrite: true, onUpdate: function () {
         tl.progress(pos.v); sec.classList.toggle("is-cta", pos.v > 0.55);
+        document.body.classList.toggle("cta-in", pos.v > 0.02);   /* pendaftaran mulai tampak: penanda scroll disembunyikan */
       } });
     }
     st1 = ScrollTrigger.create({

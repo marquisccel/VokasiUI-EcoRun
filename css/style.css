@@ -383,13 +383,11 @@ body {
 .scroll-cue { display: none; }
 @media (max-width: 560px) and (orientation: portrait) {
   /* penanda scroll di dasar layar pertama */
-  .scroll-cue { display: flex; position: fixed; left: 0; right: 0; bottom: 16px; z-index: 7; transition: opacity 0.3s; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.32em; text-indent: 0.32em; text-transform: uppercase; color: var(--blue-deep); }
-  .scroll-cue i { width: 10px; height: 10px; border-right: 3px solid var(--blue); border-bottom: 3px solid var(--blue); transform: rotate(45deg); animation: cue 1.4s ease-in-out infinite; }
+  .scroll-cue { display: flex; position: fixed; left: 0; right: 0; bottom: 34px; z-index: 7; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; font-size: 0.66rem; line-height: 1; font-weight: 800; letter-spacing: 0.32em; text-indent: 0.32em; text-transform: uppercase; color: #2f9e00; transition: opacity 0.2s, color 0.25s; }
+  .scroll-cue i { width: 9px; height: 9px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg); animation: cue 1.4s ease-in-out infinite; }
+  body.on-green .scroll-cue { color: var(--blue); }
+  body.cta-in .scroll-cue { opacity: 0; }
 
-  /* penanda tetap tampil di semua bagian yang menempel, hilang saat pendaftaran sudah muncul */
-  body:has(.statement.is-cta) .scroll-cue { opacity: 0; }
-  .scroll-cue { bottom: 0; padding: 14px 0 14px; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 45%); }
-  body:has(.statement.is-pinned) .scroll-cue { background: none; }
   .route { margin-top: 6vw; }
 
   /* pendaftaran: skala lebih tenang, jarak seragam */
