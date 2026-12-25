@@ -185,7 +185,7 @@
 
     /* HP: pastikan slogan + garis + kartu terpanjang muat di layar. Bila tidak, teks kartu diperkecil;
        sisa ruang (slack) membatasi seberapa jauh konten boleh turun saat menempel */
-    var slack = Infinity;
+    var slack = Infinity, clash = false;
     /* HP tegak: tampilan awal sudah memuat garis start dan kartu pertama; scroll tinggal menjalankan pelari */
     var TALL = "(max-width: 560px) and (orientation: portrait)";
     var cue = document.createElement("div");
@@ -195,7 +195,7 @@
     function pageTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
     function fit() {
       route.style.removeProperty("--pfs");
-      slack = Infinity;
+      slack = Infinity; clash = false;
       var tall = window.matchMedia(TALL).matches;
       var avail = window.innerHeight * 0.98 - (tall ? 76 : 14);   /* HP tegak: sisakan tempat penanda scroll */
       var bodies = route.querySelectorAll(".route__stop:not(.route__stop--finish) .route__body");
@@ -204,12 +204,19 @@
         Array.prototype.forEach.call(bodies, function (b) { n = Math.max(n, pageTop(b) + b.offsetHeight - pageTop(intro)); });
         return n;
       }
-      /* true bila kartu terpanjang tidak muat saat menempel, atau (HP) kartu pertama tidak muat di layar awal */
-      function over() {
-        return need() > avail || (tall && pageTop(bodies[0]) + bodies[0].offsetHeight > window.innerHeight - 70);
+      function first() { return pageTop(bodies[0]) + bodies[0].offsetHeight; }
+      var base = parseFloat(getComputedStyle(route.querySelector(".route__body p")).fontSize), fs = base;
+      function size(v) { route.style.setProperty("--pfs", v + "px"); }
+      /* 1) kartu terpanjang harus muat saat menempel */
+      while (need() > avail && fs - 0.5 >= 12) size(fs -= 0.5);
+      /* 2) HP: kartu pertama sebaiknya muat di layar awal; bila mustahil, ukuran teks dibiarkan dan
+            penanda scroll disembunyikan dulu supaya tidak menimpa kartu */
+      clash = false;
+      if (tall && first() > window.innerHeight - 70) {
+        var keep = fs;
+        while (first() > window.innerHeight - 70 && fs - 0.5 >= 12) size(fs -= 0.5);
+        if (first() > window.innerHeight - 70) { clash = true; size(keep); }
       }
-      var p0 = route.querySelector(".route__body p");
-      for (var fs = parseFloat(getComputedStyle(p0).fontSize) - 0.5; over() && fs >= 12; fs -= 0.5) route.style.setProperty("--pfs", fs + "px");
       slack = Math.max(0, avail - need());
     }
     ScrollTrigger.addEventListener("refreshInit", fit);
@@ -225,6 +232,7 @@
         /* HP/tablet: turunkan setengah sisa ruang supaya berada di tengah; desktop seperti semula (dibatasi ruang yang ada) */
         var drop = window.matchMedia(PHONE).matches ? Math.min(220, slack / 2) : Math.min(150, window.innerHeight * 0.11, slack);
         var sh = (clamp(q) * drop).toFixed(1);
+        document.body.classList.toggle("cue-hold", clash && q < 0.8);
         if (sh !== shiftPx) { shiftPx = sh; for (var ci = 0; ci < intro.children.length; ci++) intro.children[ci].style.translate = "0 " + sh + "px"; }
         var v = 0;   /* slogan tetap ada; garis start terbentuk di bawahnya setelah header lewat */
         window.__taglineV = v;
