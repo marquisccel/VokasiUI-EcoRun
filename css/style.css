@@ -274,6 +274,11 @@ body {
 }
 .statement__text .w { display: inline-block; opacity: 0; }
 
+/* layar sentuh: panggung pendaftaran menempel dengan sticky dan selalu setinggi layar yang terlihat */
+.stage-sticky { height: 240vh; height: 240lvh; }
+.stage-sticky > .statement { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 0; }
+body.cta-in { background: var(--lime); }   /* pantulan scroll di dasar halaman ikut hijau, bukan putih */
+
 /* ---------- CTA ---------- */
 /* Pendaftaran: satu panggung dengan narasi; narasi memudar lalu bagian ini muncul (diatur JS lewat scroll) */
 .statement { flex-direction: column; justify-content: center; }
@@ -411,7 +416,8 @@ body:not(.cta-in) .cta__fl { animation-play-state: paused; }
   .site-header img { transform-origin: 50% 0; }
   .tagline { font-size: min(26vw, 13.5vh); }
   /* penanda scroll di dasar layar pertama */
-  .scroll-cue { display: flex; position: fixed; left: 0; right: 0; bottom: 34px; z-index: 7; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; font-size: 0.66rem; line-height: 1; font-weight: 800; letter-spacing: 0.32em; text-indent: 0.32em; text-transform: uppercase; color: #2f9e00; transition: opacity 0.2s, color 0.25s; }
+  .scroll-cue { display: flex; position: fixed; left: 0; right: 0; bottom: 14px; z-index: 7; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; font-size: 0.66rem; line-height: 1; font-weight: 800; letter-spacing: 0.32em; text-indent: 0.32em; text-transform: uppercase; color: #2f9e00; transition: opacity 0.2s, color 0.25s, bottom 0.3s ease; }
+  body.scrolled .scroll-cue { bottom: 34px; }
   .scroll-cue i { width: 9px; height: 9px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg); animation: cue 1.4s ease-in-out infinite; }
   body.on-green .scroll-cue { color: var(--blue); }
   body.cta-in .scroll-cue { opacity: 0; }

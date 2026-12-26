@@ -195,6 +195,8 @@
     cue.className = "scroll-cue"; cue.setAttribute("aria-hidden", "true");
     cue.innerHTML = "<span>Scroll</span><i></i>";
     document.body.appendChild(cue);
+    function lowCue() { document.body.classList.toggle("scrolled", window.scrollY > 8); }
+    window.addEventListener("scroll", lowCue, { passive: true }); lowCue();
     function pageTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
     function fit() {
       route.style.removeProperty("--pfs");
@@ -215,10 +217,10 @@
       /* 2) HP: kartu pertama sebaiknya muat di layar awal; bila mustahil, ukuran teks dibiarkan dan
             penanda scroll disembunyikan dulu supaya tidak menimpa kartu */
       clash = false;
-      if (tall && first() > window.innerHeight - 70) {
+      if (tall && first() > window.innerHeight - 52) {
         var keep = fs;
-        while (first() > window.innerHeight - 70 && fs - 0.5 >= 12) size(fs -= 0.5);
-        if (first() > window.innerHeight - 70) { clash = true; size(keep); }
+        while (first() > window.innerHeight - 52 && fs - 0.5 >= 12) size(fs -= 0.5);
+        if (first() > window.innerHeight - 52) { clash = true; size(keep); }
       }
       slack = Math.max(0, avail - need());
     }
@@ -360,6 +362,9 @@
     window.__fill = function (v) { if (v !== prog) { prog = v; draw(); } show(); };
     // statement ditarik naik supaya mulai menempel tepat saat intro selesai (tanpa ruang kosong)
     var wrap = sec.parentElement;   // pembungkus tetap (margin pada elemen yang di-pin akan dipindah ScrollTrigger ke spacer)
+    /* layar sentuh: address bar yang naik-turun mengubah tinggi layar, membuat pin JavaScript "patah" di dasar halaman.
+       Di sana dipakai position: sticky bawaan browser; ScrollTrigger hanya membaca posisi scroll */
+    if (TOUCH) wrap.classList.add("stage-sticky");
     function pull() { wrap.style.marginTop = -Math.round(window.innerHeight * 0.02 + intro.offsetHeight) + "px"; }
     ScrollTrigger.addEventListener("refreshInit", pull);
     pull();
@@ -388,7 +393,7 @@
       } });
     }
     st1 = ScrollTrigger.create({
-      trigger: sec, start: "top top", end: "+=140%", pin: true, anticipatePin: 1, refreshPriority: 1,
+      trigger: TOUCH ? wrap : sec, start: "top top", end: TOUCH ? "bottom bottom" : "+=140%", pin: TOUCH ? false : sec, anticipatePin: TOUCH ? 0 : 1, refreshPriority: 1,
       onEnter: function () { pinned = true; sec.classList.add("is-pinned"); show(); reveal.timeScale(1).play(); },
       onLeaveBack: function () { pinned = false; sec.classList.remove("is-pinned"); show(); reveal.timeScale(2.5).reverse(); },
       onUpdate: drive
