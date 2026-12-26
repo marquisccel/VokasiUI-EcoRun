@@ -303,7 +303,7 @@
     var cv = document.createElement("canvas");
     cv.className = "cta-bg"; cv.setAttribute("aria-hidden", "true");
     cta.insertBefore(cv, cta.firstChild);
-    var ctx = cv.getContext("2d"), W = 0, H = 0, D = 0, dpr = 1, pitch = 0, stamps = [], t = 0, last = 0;
+    var ctx = cv.getContext("2d"), W = 0, H = 0, D = 0, dpr = 1, pitch = 0, stamps = [], art = null, t = 0, last = 0;
 
     function stamp(word, size) {
       var s = document.createElement("canvas"), g = s.getContext("2d");
@@ -315,6 +315,50 @@
       g.fillText(word, 0, h / 2);
       return { img: s, w: w, h: h };
     }
+    /* hiasan diam yang senada dengan header: semburat biru-hijau, titik halftone, dan garis lengkung */
+    function paintArt() {
+      var a = document.createElement("canvas"), g = a.getContext("2d");
+      a.width = cv.width; a.height = cv.height;
+      g.scale(dpr, dpr);
+      function glow(x, y, r, rgb, alpha) {
+        var gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, "rgba(" + rgb + "," + alpha + ")"); gr.addColorStop(1, "rgba(" + rgb + ",0)");
+        g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      }
+      var S = Math.min(W, H);
+      glow(W, 0, S * 1.15, "40,120,255", 0.75);
+      glow(0, H * 0.42, S * 0.9, "8,20,150", 0.55);
+      glow(W * 1.02, H, S * 0.95, "150,255,43", 0.55);
+      glow(0, H * 1.04, S * 0.7, "40,190,255", 0.35);
+
+      function halftone(cx, cy, w, hh, flip, alpha) {   // segitiga titik, makin ke ujung makin kecil
+        var gap = Math.max(11, S * 0.032);
+        g.fillStyle = "rgba(255,255,255," + alpha + ")";
+        for (var y = 0; y <= hh; y += gap) for (var x = 0; x <= w; x += gap) {
+          var u = x / w, v = y / hh;
+          if (u + v > 1) continue;
+          var rad = gap * 0.27 * (1 - (u + v) * 0.85);
+          g.beginPath(); g.arc(cx + (flip ? -x : x), cy + (flip ? y : -y), rad, 0, 6.283); g.fill();
+        }
+      }
+      halftone(W - 6, 6, S * 0.55, S * 0.48, true, 0.5);
+      halftone(6, H - 8, S * 0.5, S * 0.42, false, 0.32);
+
+      function swoosh(p, dy) {
+        var gr = g.createLinearGradient(p[0], 0, p[6], 0);
+        gr.addColorStop(0, "rgba(60,200,255,0.2)"); gr.addColorStop(0.55, "rgba(90,225,200,0.75)"); gr.addColorStop(1, "rgba(190,255,45,0.95)");
+        g.strokeStyle = gr; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(p[0], p[1] + dy); g.bezierCurveTo(p[2], p[3] + dy, p[4], p[5] + dy, p[6], p[7] + dy); g.stroke();
+      }
+      var top = [-10, H * 0.17, W * 0.3, H * 0.19, W * 0.34, H * 0.02, W * 0.62, -20];
+      var low = [-10, H * 0.93, W * 0.34, H * 0.74, W * 0.62, H * 0.98, W + 10, H * 0.74];
+      [0, 13].forEach(function (d) { swoosh(top, d); swoosh(low, d); });
+      g.globalCompositeOperation = "destination-out";          // tepi bawah melebur ke biru footer
+      var end = g.createLinearGradient(0, H - 70, 0, H);
+      end.addColorStop(0, "rgba(0,0,0,0)"); end.addColorStop(1, "rgba(0,0,0,1)");
+      g.fillStyle = end; g.fillRect(0, H - 70, W, 70);
+      return a;
+    }
     function build() {
       var foot = cta.parentNode.querySelector(".site-footer");
       W = cta.clientWidth; H = cta.clientHeight - (foot ? foot.offsetHeight : 0);   // latar berhenti di atas footer
@@ -325,6 +369,7 @@
       var size = Math.round(Math.min(150, Math.max(64, Math.min(W, H) * 0.23)));
       pitch = size * 1.75; D = Math.ceil(Math.sqrt(W * W + H * H));
       stamps = [stamp("VOKASI UI", size), stamp("ECO RUN", size)];
+      art = paintArt();
       draw();
     }
     function draw() {
@@ -349,6 +394,9 @@
       var low = ctx.createLinearGradient(0, H - 90, 0, H);
       low.addColorStop(0, "rgba(0, 0, 0, 0)"); low.addColorStop(1, "rgba(0, 0, 0, 1)");
       ctx.fillStyle = low; ctx.fillRect(0, H - 90, W, 90);
+      ctx.globalCompositeOperation = "destination-over";      // hiasan diam di belakang teks berjalan
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (art) ctx.drawImage(art, 0, 0);
       ctx.globalCompositeOperation = "source-over";
     }
     gsap.ticker.add(function (time) {
