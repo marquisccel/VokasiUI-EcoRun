@@ -374,7 +374,7 @@
     // satu panggung menempel: narasi tampil otomatis; lalu (mengikuti scroll) narasi memudar dan bagian pendaftaran muncul
     var cta = sec.querySelector(".cta"), panel = sec.querySelector(".statement__panel");
     var foot = sec.querySelector(".site-footer");
-    var items = cta ? Array.prototype.slice.call(cta.querySelectorAll(".cta__title, .cta__line, .btn, .cta__meta")).concat(foot ? [foot] : []) : [], fl = cta ? cta.querySelectorAll(".cta__fl") : [];
+    var items = cta ? Array.prototype.slice.call(cta.querySelectorAll(".cta__title, .cta__line, .btn, .cta__meta, .docs__title, .docs__text, .docs__row")).concat(foot ? [foot] : []) : [], fl = cta ? cta.querySelectorAll(".cta__fl") : [];
     gsap.set(items, { opacity: 0, y: 36 });
     gsap.set(fl, { opacity: 0 });
     // timeline transisi (narasi memudar → pendaftaran masuk) tidak langsung terikat scroll: dijaga supaya baru jalan
@@ -434,6 +434,24 @@
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () {
       if (window.innerWidth !== lastW || Math.abs(window.innerHeight - lastH) > 160) build();   // abaikan address bar HP
     }, 200); });
+  })();
+
+  /* Pendaftaran + dokumen + footer harus muat dalam satu layar: bila layarnya pendek, isinya diperkecil seperlunya */
+  (function () {
+    var sec = document.querySelector(".statement"), cta = sec && sec.querySelector(".cta");
+    var inner = cta && cta.querySelector(".cta__inner"), foot = sec && sec.querySelector(".site-footer");
+    if (!inner || !foot) return;
+    function fitCta() {
+      var fh = foot.offsetHeight;
+      cta.style.setProperty("--foot", fh + "px");
+      cta.style.paddingBottom = fh + "px";
+      var avail = cta.clientHeight - fh - 24, need = inner.offsetHeight;
+      var s = need > avail && avail > 0 ? avail / need : 1;
+      inner.style.transform = s < 1 ? "scale(" + s.toFixed(3) + ")" : "";
+    }
+    if (window.ResizeObserver) { var ro = new ResizeObserver(fitCta); ro.observe(sec); ro.observe(inner); ro.observe(foot); }
+    window.addEventListener("load", fitCta);
+    fitCta();
   })();
 
   /* Beli Tiket: terasa ditekan, lalu memercikkan piksel kecil */
