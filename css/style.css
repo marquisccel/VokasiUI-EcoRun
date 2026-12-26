@@ -43,7 +43,7 @@ body {
 
 .site-header { line-height: 0; overflow: hidden; }
 .site-header img {
-  display: block; width: 100%; height: auto; will-change: transform;
+  display: block; width: 100%; height: auto;
 }
 
 /* ---------- Body ---------- */
@@ -72,9 +72,10 @@ body {
           mask-image: radial-gradient(ellipse 60% 50% at 100% 20%, #000 0%, transparent 75%);
   opacity: 0.5;
 }
-.glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
-.glow--a { width: 520px; height: 520px; background: rgba(150, 255, 43, 0.16); left: -220px; top: 42%; }
-.glow--b { width: 620px; height: 620px; background: rgba(26, 47, 255, 0.08); right: -240px; top: 30%; }
+/* pendar lembut dari gradasi (tanpa filter blur, yang berat di HP) */
+.glow { position: absolute; border-radius: 50%; pointer-events: none; }
+.glow--a { width: 520px; height: 520px; background: radial-gradient(closest-side, rgba(150, 255, 43, 0.16), transparent); left: -220px; top: 42%; }
+.glow--b { width: 620px; height: 620px; background: radial-gradient(closest-side, rgba(26, 47, 255, 0.08), transparent); right: -240px; top: 30%; }
 
 .tagline {
   margin: 0 0 clamp(36px, 6vw, 72px);
@@ -378,6 +379,31 @@ body {
   .cta__meta i { display: inline; }
   .site-footer__ig { font-size: 1.05rem; }
 }
+
+/* ---------- Laptop/desktop: blok pendaftaran lebih ringkas ---------- */
+@media (min-width: 861px) and (min-height: 501px) and (orientation: landscape) {
+  .cta__title { font-size: clamp(2rem, min(3.4vw, 6vh), 3.1rem); }
+  .cta__line { width: min(100%, 680px); height: 3px; margin: clamp(16px, 2.4vh, 24px) auto clamp(28px, 4vh, 40px); }
+  .cta__line::after { width: 16px; height: 16px; border-width: 0 3px 3px 0; transform: translate(-50%, -10px) rotate(45deg); }
+  .btn { --lean: 22px; padding: 20px 68px; font-size: 1.05rem; }
+  .cta__meta { margin-top: clamp(20px, 3vh, 28px); font-size: 0.75rem; }
+  .cta__fl { width: calc(var(--s) * 0.75); height: calc(var(--s) * 0.75); }
+  .site-footer { padding-bottom: 20px; }
+  .site-footer__row { padding-top: 16px; }
+  .site-footer__ig { font-size: 0.85rem; }
+  .site-footer__ig svg { width: 19px; height: 19px; }
+  .site-footer__copy { font-size: 0.76rem; }
+}
+
+/* ---------- Layar sentuh: tanpa filter/blur supaya scroll ringan dan tidak muncul artefak ---------- */
+@media (pointer: coarse) {
+  .tagline__canvas { filter: none; transition: opacity 0.8s ease; }
+  .tagline__canvas.is-shown { filter: none; }
+  .route__body::after { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(135deg, #fff, #f7f8fb); }
+  .route__sprite { filter: none; }
+}
+/* kotak piksel hanya bergerak saat bagian pendaftaran terlihat */
+body:not(.cta-in) .cta__fl { animation-play-state: paused; }
 
 /* ---------- HP tegak ---------- */
 .scroll-cue { display: none; }

@@ -9,6 +9,8 @@
   }
 
   gsap.registerPlugin(ScrollTrigger);
+  /* layar sentuh: hindari efek filter/blur (berat saat scroll, dan memicu kotak hitam di WebKit iPhone) */
+  var TOUCH = window.matchMedia("(pointer: coarse)").matches;
   /* HP: address bar yang muncul/hilang mengubah tinggi layar; jangan hitung ulang pin karenanya (mencegah lompatan) */
   ScrollTrigger.config({ ignoreMobileResize: true });
 
@@ -41,7 +43,7 @@
 
   /* Header: masuk dengan zoom halus */
   var img = document.querySelector(".site-header img");
-  gsap.from(img, { scale: 1.12, duration: 1.6, ease: "power3.out" });
+  gsap.from(img, { scale: 1.12, duration: 1.6, ease: "power3.out", clearProps: "transform" });
 
   /* Tagline: tiap baris naik dari mask */
   gsap.from(".tagline .line__inner", {
@@ -92,7 +94,7 @@
       runner.style.transform = horiz ? "translateX(" + (p * len) + "px)" : "translateY(" + (p * len) + "px)";
       runner.classList.toggle("is-live", horiz ? route.classList.contains("is-formed") : p > 0.003);
     }
-    var setP = gsap.quickTo(state, "p", { duration: 0.5, ease: "power3.out", onUpdate: render });
+    var setP = gsap.quickTo(state, "p", { duration: TOUCH ? 0.25 : 0.5, ease: "power3.out", onUpdate: render });
     render();
 
     /* pelari: kaki bergerak hanya saat scroll berjalan; menghadap kiri saat scroll ke atas */
@@ -173,9 +175,10 @@
       s.textOn = on;
       s.el.classList.toggle("is-card", on);
       if (!s.words.length) return;
-      if (on) gsap.fromTo(s.words, { opacity: 0, y: 16, filter: "blur(6px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.014, delay: 0.25, overwrite: true });
-      else gsap.set(s.words, { opacity: 0, y: 16, filter: "blur(6px)", overwrite: true });
+      var from = { opacity: 0, y: 16 }, to = { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.014, delay: 0.25, overwrite: true };
+      if (!TOUCH) { from.filter = "blur(6px)"; to.filter = "blur(0px)"; to.onComplete = function () { gsap.set(s.words, { clearProps: "filter,transform" }); }; }
+      if (on) gsap.fromTo(s.words, from, to);
+      else { from.overwrite = true; gsap.set(s.words, from); }
     }
     function setStop(s, on) { setDot(s, on); setText(s, on); }
     function resetAll() {

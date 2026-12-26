@@ -10,6 +10,8 @@
   if (!h1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var COLORS = ["#1a2fff", "#45c200"];
+  var TOUCH = window.matchMedia("(pointer: coarse)").matches;
+  var builtW = 0, builtH = 0;
   var DISSOLVE_MS = 420;
 
   var canvas = document.createElement("canvas");
@@ -38,6 +40,7 @@
   }
 
   function build(again) {
+    builtW = window.innerWidth; builtH = window.innerHeight;
     if (!again) h1.style.height = "";   // ukur ulang dari tinggi alami
     var fs = parseFloat(getComputedStyle(h1).fontSize);
     W = h1.clientWidth;
@@ -230,6 +233,7 @@
   }
 
   window.addEventListener("pointermove", function (e) {
+    if (TOUCH) return;                        // di layar sentuh, geseran jari = scroll
     cur.x = e.clientX; cur.y = e.clientY;
     if (!running && revealed && canvas.parentNode) {   // bangunkan animasi hanya bila kursor dekat judul
       var r = canvas.getBoundingClientRect();
@@ -243,7 +247,7 @@
     scrollTimer = setTimeout(function () { scrolling = false; }, 140);
   }, { passive: true });
 
-  canvas.addEventListener("pointerdown", function (e) {
+  canvas.addEventListener(TOUCH ? "click" : "pointerdown", function (e) {   // HP: hanya ketukan, bukan awal geseran
     cur.x = e.clientX; cur.y = e.clientY; driftK = 1; idleFrames = 0; start();
     var s = radius * 0.17;
     for (var i = 0; i < n; i++) {
@@ -251,6 +255,7 @@
       vx[i] += Math.cos(a) * sp;
       vy[i] += Math.sin(a) * sp - s * 0.25;
     }
+    if (TOUCH) cur.x = cur.y = -9999;
   });
   canvas.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") cur.x = cur.y = -9999; });
 
@@ -269,11 +274,17 @@
   var rt;
   window.addEventListener("resize", function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { build(); if (visible) { revealed = false; reveal(); } }, 200);
+    rt = setTimeout(function () {
+      if (window.innerWidth === builtW && Math.abs(window.innerHeight - builtH) <= 160) return;
+      build(); if (visible) { revealed = false; reveal(); }
+    }, 200);
   });
 
   var fontReady = document.fonts && document.fonts.load
     ? document.fonts.load("900 100px Archivo").then(function () { return document.fonts.ready; }).catch(function () {})
     : Promise.resolve();
-  fontReady.then(function () { build(); if (visible) { revealed = false; reveal(); } });
+  fontReady.then(function () {
+    build(); if (visible) { revealed = false; reveal(); }
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();   // tinggi judul baru final sekarang: hitung ulang tata letak
+  });
 })();
