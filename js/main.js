@@ -295,25 +295,58 @@
     });
   }
 
-  /* Bagian pendaftaran: beberapa kotak piksel mengambang, ditata jarang di sisi kiri/kanan (tengah dibiarkan lega) */
+  /* Latar pendaftaran: baris miring VOKASI UI (bergerak naik) dan ECO RUN (bergerak turun) berselang-seling.
+     Digambar di satu canvas supaya ringan; hanya bergerak selagi bagian pendaftaran terlihat */
   (function () {
     var cta = document.querySelector(".cta");
     if (!cta) return;
-    var L = "#ffffff", D = "#96ff2b", N = "#7f93ff", O = "transparent";
-    // [x%, y%, ukuran(px), warna, border, durasi(s), jeda(s), geser x(px), putar(deg)]
-    var spec = [
-      [5, 10, 26, L, 0, 7, 0, 6, 10], [14, 32, 10, D, 0, 5.5, -2, -4, -8], [3, 52, 16, O, "3px", 8, -4, 5, 12],
-      [11, 70, 30, D, 0, 9, -1, 8, -10], [21, 88, 12, L, 0, 6, -3, 4, 8],
-      [94, 8, 12, D, 0, 6.5, -2, -5, 10], [87, 28, 28, L, 0, 8.5, -5, -7, -12], [95, 48, 12, O, "3px", 7, -1, 4, 8],
-      [89, 66, 18, D, 0, 6, -3, 6, -10], [80, 90, 12, L, 0, 7.5, -4, -4, 12],
-      [38, 6, 8, L, 0, 5, -1, 3, 8], [62, 92, 8, N, 0, 6, -2, -3, -8], [27, 60, 6, N, 0, 7, -3, 3, 6]
-    ];
-    spec.forEach(function (s) {
-      var i = document.createElement("i");
-      i.className = "cta__fl"; i.setAttribute("aria-hidden", "true");
-      i.style.cssText = "--x:" + s[0] + "%;--y:" + s[1] + "%;--s:" + s[2] + "px;--c:" + s[3] + ";--b:" + s[4] + ";--d:" + s[5] + "s;--l:" + s[6] + "s;--dx:" + s[7] + "px;--r:" + s[8] + "deg;" + (s[3] === N ? "opacity:.55;" : "");
-      cta.appendChild(i);
+    var cv = document.createElement("canvas");
+    cv.className = "cta-bg"; cv.setAttribute("aria-hidden", "true");
+    cta.insertBefore(cv, cta.firstChild);
+    var ctx = cv.getContext("2d"), W = 0, H = 0, D = 0, dpr = 1, pitch = 0, stamps = [], t = 0, last = 0;
+
+    function stamp(word, size) {
+      var s = document.createElement("canvas"), g = s.getContext("2d");
+      function font() { g.font = "900 " + size + "px Archivo, system-ui, sans-serif"; if ("fontStretch" in g) g.fontStretch = "semi-expanded"; }
+      font();
+      var w = Math.ceil(g.measureText(word).width + size * 0.6), h = Math.ceil(size * 1.2);
+      s.width = Math.ceil(w * dpr); s.height = Math.ceil(h * dpr);
+      g.scale(dpr, dpr); font(); g.textBaseline = "middle"; g.fillStyle = "rgba(255, 255, 255, 0.07)";
+      g.fillText(word, 0, h / 2);
+      return { img: s, w: w, h: h };
+    }
+    function build() {
+      W = cta.clientWidth; H = cta.clientHeight;
+      if (!W || !H) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      var size = Math.round(Math.min(84, Math.max(36, Math.min(W, H) * 0.12)));
+      pitch = size * 1.3; D = Math.ceil(Math.sqrt(W * W + H * H));
+      stamps = [stamp("VOKASI UI", size), stamp("ECO RUN", size)];
+      draw();
+    }
+    function draw() {
+      if (!stamps.length) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.translate(W / 2, H / 2); ctx.rotate(-Math.PI / 4);   // baris naik ke kanan atas
+      var rows = Math.ceil(D / 2 / pitch);
+      for (var r = -rows; r <= rows; r++) {
+        var k = Math.abs(r) % 2, s = stamps[k];
+        var move = (t * 16 + Math.abs(r) * s.w * 0.37) % s.w;   // 16 px per detik: pelan
+        var x = -D / 2 - s.w + (k === 0 ? move : s.w - move);   // VOKASI UI ke atas, ECO RUN ke bawah
+        for (; x < D / 2; x += s.w) ctx.drawImage(s.img, x, r * pitch - s.h / 2, s.w, s.h);
+      }
+    }
+    gsap.ticker.add(function (time) {
+      if (!document.body.classList.contains("cta-in")) { last = time; return; }
+      if (time - last < 0.032) return;                          // cukup ±30 fps
+      t += Math.min(0.1, time - last); last = time;
+      draw();
     });
+    if (window.ResizeObserver) new ResizeObserver(build).observe(cta);
+    if (document.fonts && document.fonts.load) document.fonts.load("900 80px Archivo").then(build, build);
+    build();
   })();
 
   /* Transisi hijau: begitu pelari tiba di finish dan scroll berlanjut, kotak piksel hijau memenuhi layar (overlay tetap);
@@ -374,16 +407,16 @@
     // satu panggung menempel: narasi tampil otomatis; lalu (mengikuti scroll) narasi memudar dan bagian pendaftaran muncul
     var cta = sec.querySelector(".cta"), panel = sec.querySelector(".statement__panel");
     var foot = sec.querySelector(".site-footer");
-    var items = cta ? Array.prototype.slice.call(cta.querySelectorAll(".cta__title, .cta__line, .btn, .cta__meta, .docs__title, .docs__text, .docs__row")).concat(foot ? [foot] : []) : [], fl = cta ? cta.querySelectorAll(".cta__fl") : [];
+    var items = cta ? Array.prototype.slice.call(cta.querySelectorAll(".cta__title, .cta__line, .btn, .cta__meta, .docs__title, .docs__text, .docs__row")).concat(foot ? [foot] : []) : [], bg = cta ? cta.querySelector(".cta-bg") : null;
     gsap.set(items, { opacity: 0, y: 36 });
-    gsap.set(fl, { opacity: 0 });
+    gsap.set(bg, { opacity: 0 });
     // timeline transisi (narasi memudar → pendaftaran masuk) tidak langsung terikat scroll: dijaga supaya baru jalan
     // setelah narasi selesai muncul, lalu mengejar posisi scroll dengan halus (tidak ada konten yang tiba-tiba lenyap)
     var tl = gsap.timeline({ paused: true });
     tl.to(panel, { opacity: 0, y: -60, duration: 0.4, ease: "power2.in" })
       .to(items, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.3)
       .fromTo(cta.querySelector(".btn"), { scale: 0.86 }, { scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 0.5)
-      .to(fl, { opacity: 1, duration: 0.4, stagger: 0.03 }, 0.45);
+      .to(bg, { opacity: 1, duration: 0.55 }, 0.2);
     var pos = { v: 0 }, st1;
     function drive() {
       if (!st1) return;

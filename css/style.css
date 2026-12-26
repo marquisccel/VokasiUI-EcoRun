@@ -294,11 +294,6 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
 .js .statement .site-footer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; width: auto; }
 .js .statement.is-cta .site-footer { pointer-events: auto; }
 .js .statement.is-cta .cta .btn { pointer-events: auto; }
-.cta > *:not(.cta__fl) { position: relative; z-index: 1; }
-/* kotak piksel mengambang, jarang dan tak beraturan */
-.cta__fl { position: absolute; z-index: 0; left: var(--x); top: var(--y); width: var(--s); height: var(--s); pointer-events: none; background: var(--c); border: var(--b, 0) solid #96ff2b; animation: flt var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
-@keyframes flt { from { transform: translate(0, 6px) rotate(0deg); } to { transform: translate(var(--dx, 4px), -14px) rotate(var(--r, 8deg)); } }
-@media (prefers-reduced-motion: reduce) { .cta__fl { animation: none; } }
 .cta__meta { margin: clamp(28px, 4vw, 44px) 0 0; font-size: clamp(0.75rem, 1.2vw, 0.95rem); font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; }
 .cta__meta i { font-style: normal; margin: 0 0.6em; }
 .cta__meta span { white-space: nowrap; }
@@ -332,7 +327,7 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
 /* ---------- Dokumen pendukung ---------- */
 .docs { width: min(100%, 640px); margin-top: clamp(34px, 6vh, 64px); display: flex; flex-direction: column; align-items: center; }
 .docs__title { margin: 0; font-weight: 800; font-size: clamp(1.15rem, 1.9vw, 1.55rem); line-height: 1.2; letter-spacing: -0.01em; }
-.docs__text { margin: 8px 0 0; white-space: nowrap; font-family: "Plus Jakarta Sans", "Archivo", system-ui, sans-serif; font-size: clamp(8px, 2.45vw, 0.9rem); line-height: 1.5; opacity: 0.88; }
+.docs__text { margin: 14px 0 0; white-space: nowrap; font-weight: 500; font-size: clamp(8.5px, 2.45vw, 0.85rem); line-height: 1.5; opacity: 0.75; }
 .cta .cta__line--docs { width: min(100%, 360px); height: 2px; margin: 16px auto 26px; }
 .cta .cta__line--docs::after { width: 11px; height: 11px; border-width: 0 2px 2px 0; transform: translate(-50%, -7px) rotate(45deg); }
 .docs__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 390px); }
@@ -344,18 +339,22 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
 .js .statement .cta .btn-doc { pointer-events: none; }
 .js .statement.is-cta .cta .btn-doc { pointer-events: auto; }
 
+.cta > *:not(.cta-bg) { position: relative; z-index: 1; }
+/* latar pendaftaran: VOKASI UI / ECO RUN berjalan miring, samar menyatu dengan biru */
+.cta-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.js .statement .site-footer { background: transparent; }
+
 /* ---------- Footer ---------- */
 .site-footer { background: var(--brand); color: #fff; padding: 0 clamp(20px, 4vw, 56px) clamp(22px, 3vw, 34px); }
-.site-footer__row { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; padding-top: 22px; border-top: 1.5px solid rgba(255, 255, 255, 0.65); }
-.site-footer__links { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.site-footer__links .site-footer__ig { padding: 6px 0; }   /* area ketuk lebih lapang */
+.site-footer__row { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 14px; border-top: 1.5px solid rgba(255, 255, 255, 0.65); }
+.site-footer__links { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; white-space: nowrap; }
+.site-footer__links .site-footer__ig { padding: 8px 0; }   /* area ketuk lebih lapang */
 .site-footer__ig { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 500; font-size: 0.95rem; }
 .site-footer__ig strong { font-weight: 800; border-bottom: 2px solid transparent; transition: border-color 0.25s; }
 .site-footer__ig svg { transition: transform 0.25s; }
 .site-footer__ig:hover strong, .site-footer__ig:focus-visible strong { border-bottom-color: #fff; }
 .site-footer__ig:hover svg, .site-footer__ig:focus-visible svg { transform: scale(1.12); }
-.site-footer__copy { margin: 0; font-size: 0.85rem; font-weight: 500; }
-@media (max-width: 560px) { .site-footer__row { justify-content: center; text-align: center; } }
+.site-footer__copy { margin: 0; font-size: clamp(8.5px, 2.45vw, 0.85rem); font-weight: 500; opacity: 0.75; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px), (max-height: 500px) and (orientation: landscape) {
@@ -375,9 +374,6 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
   .btn { padding: 26px 58px; white-space: nowrap; font-size: 1.1rem; --lean: 22px; }
   .cta__meta { display: flex; flex-direction: column; align-items: center; gap: 2px; letter-spacing: 0.14em; line-height: 1.7; }
   .cta__meta i { display: none; }
-  .cta__fl { width: calc(var(--s) * 0.75); height: calc(var(--s) * 0.75); }
-  .cta__fl:nth-of-type(13) { display: none; }
-  .cta__fl:nth-of-type(7) { top: 18%; }
   .route__sprite { transform: scale(0.62); }
   .route__sprite.is-back { transform: scale(-0.62, 0.62); }
 }
@@ -421,12 +417,9 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
   .cta__line::after { width: 16px; height: 16px; border-width: 0 3px 3px 0; transform: translate(-50%, -10px) rotate(45deg); }
   .btn { --lean: 22px; padding: 20px 68px; font-size: 1.05rem; }
   .cta__meta { margin-top: clamp(20px, 3vh, 28px); font-size: 0.75rem; }
-  .cta__fl { width: calc(var(--s) * 0.75); height: calc(var(--s) * 0.75); }
   .site-footer { padding-bottom: 20px; }
   .site-footer__row { padding-top: 16px; }
-  .site-footer__ig { font-size: 0.85rem; }
   .site-footer__ig svg { width: 19px; height: 19px; }
-  .site-footer__copy { font-size: 0.76rem; }
 }
 
 /* ---------- Layar sentuh: tanpa filter/blur supaya scroll ringan dan tidak muncul artefak ---------- */
@@ -437,7 +430,6 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
   .route__sprite { filter: none; }
 }
 /* kotak piksel hanya bergerak saat bagian pendaftaran terlihat */
-body:not(.cta-in) .cta__fl { animation-play-state: paused; }
 
 /* ---------- HP tegak ---------- */
 .scroll-cue { display: none; }
@@ -470,23 +462,15 @@ body:not(.cta-in) .cta__fl { animation-play-state: paused; }
   .cta__meta { margin-top: 18px; }
   .docs { margin-top: clamp(32px, 7.5vh, 72px); }
   .docs__title { font-size: clamp(0.98rem, 4.5vw, 1.15rem); }
-  .docs__text { margin-top: 6px; }
   .cta .cta__line--docs { margin: 14px auto 22px; }
   .docs__row { gap: 10px; width: min(100%, 320px); }
   .btn-doc { --lean: 10px; min-height: 38px; padding: 5px 10px; font-size: clamp(8.5px, 2.4vw, 10px); letter-spacing: 0.04em; }
-  .site-footer__links { align-items: center; gap: 6px; }
-  .site-footer { padding: 0 24px 20px; }
-  .site-footer__row { flex-direction: column; gap: 8px; padding-top: 16px; border-top-width: 1px; }
-  .site-footer__ig { font-size: 0.85rem; gap: 8px; }
-  .site-footer__ig svg { width: 18px; height: 18px; }
-  .site-footer__copy { font-size: 0.68rem; opacity: 0.75; }
+  .site-footer { padding: 0 18px 16px; }
+  .site-footer__row { border-top-width: 1px; padding-top: 8px; gap: 4px; }
+  .site-footer__ig { font-size: clamp(8.8px, 2.6vw, 12px); gap: 5px; }
+  .site-footer__ig svg { width: 15px; height: 15px; }
 
   /* kotak piksel: dua gugus atas (kiri & kanan) dan dua gugus bawah, tengah dibiarkan bersih */
-  .cta__fl:nth-of-type(n) { display: none; }
-  .cta__fl:nth-of-type(1) { display: block; left: 8%; top: 5%; width: 16px; height: 16px; }
-  .cta__fl:nth-of-type(7) { display: block; left: 85%; top: 8%; width: 11px; height: 11px; }
-  .cta__fl:nth-of-type(3) { display: block; left: 5%; top: 76%; width: 9px; height: 9px; }
-  .cta__fl:nth-of-type(9) { display: block; left: 90%; top: 74%; width: 12px; height: 12px; }
 }
 /* HP tegak yang pendek: rapatkan agar kartu pertama muat di layar awal */
 @media (max-width: 560px) and (max-height: 640px) and (orientation: portrait) {
