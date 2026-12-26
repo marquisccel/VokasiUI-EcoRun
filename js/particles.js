@@ -286,5 +286,6 @@
   fontReady.then(function () {
     build(); if (visible) { revealed = false; reveal(); }
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();   // tinggi judul baru final sekarang: hitung ulang tata letak
+    document.documentElement.classList.remove("booting");               // baru tampilkan isi halaman
   });
 })();

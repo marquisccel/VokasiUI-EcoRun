@@ -3,7 +3,7 @@
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce || !window.gsap || !window.ScrollTrigger) {
-    document.documentElement.classList.remove("js");
+    document.documentElement.classList.remove("js", "booting");
     document.querySelectorAll(".statement__text").forEach(function (el) { el.style.opacity = 1; });
     return;
   }
@@ -194,7 +194,7 @@
     var cue = document.createElement("button");
     cue.type = "button"; cue.className = "scroll-cue";
     cue.setAttribute("aria-label", "Langsung ke pendaftaran");
-    cue.innerHTML = "<span>Scroll &middot; Lihat Tiket</span><i aria-hidden=\"true\"></i>";
+    cue.innerHTML = "<span>Scroll</span><i aria-hidden=\"true\"></i>";
     cue.addEventListener("click", function () { if (window.__toTicket) window.__toTicket(); });
     document.body.appendChild(cue);
     function lowCue() { document.body.classList.toggle("scrolled", window.scrollY > 8); }
@@ -434,6 +434,44 @@
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () {
       if (window.innerWidth !== lastW || Math.abs(window.innerHeight - lastH) > 160) build();   // abaikan address bar HP
     }, 200); });
+  })();
+
+  /* Beli Tiket: terasa ditekan, lalu memercikkan piksel kecil */
+  (function () {
+    var b = document.getElementById("ticket-btn");
+    if (!b) return;
+    var colors = ["#ffffff", "#96ff2b", "#ffffff", "#9fb0ff"];
+    function press() { gsap.to(b, { scale: 0.93, duration: 0.1, ease: "power2.out", overwrite: "auto" }); }
+    function release() { gsap.to(b, { scale: 1, duration: 0.7, ease: "elastic.out(1, 0.4)", overwrite: "auto" }); }
+    function burst() {
+      var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      for (var i = 0; i < 26; i++) {
+        var d = document.createElement("i"), a = (i / 26) * Math.PI * 2 + Math.random() * 0.3, far = 40 + Math.random() * 60;
+        var x = cx + Math.cos(a) * r.width * 0.46, y = cy + Math.sin(a) * r.height * 0.5;   // mulai dari tepi tombol
+        d.className = "btn-pix"; d.setAttribute("aria-hidden", "true");
+        d.style.setProperty("--s", (6 + Math.round(Math.random() * 6)) + "px");
+        d.style.background = colors[i % colors.length];
+        document.body.appendChild(d);
+        var t = 0.75 + Math.random() * 0.35;
+        gsap.fromTo(d, { x: x, y: y, scale: 1, rotate: 0 },
+          { x: x + Math.cos(a) * far, y: y + Math.sin(a) * far, scale: 0.45, rotate: Math.random() * 180, duration: t, ease: "power3.out" });
+        gsap.to(d, { opacity: 0, duration: t * 0.45, delay: t * 0.55, ease: "power1.in", onComplete: function () { this.targets()[0].remove(); } });
+      }
+    }
+    b.addEventListener("pointerdown", press);
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (t) { b.addEventListener(t, release); });
+    var leaving = false;
+    b.addEventListener("click", function (e) {
+      burst();
+      if (e.detail === 0) { press(); gsap.delayedCall(0.12, release); }   // dipicu lewat keyboard
+      var url = b.getAttribute("href");
+      if (url === "#") { e.preventDefault(); return; }                    // link tiket belum ada
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      if (leaving) return;
+      leaving = true;
+      setTimeout(function () { leaving = false; window.location.assign(url); }, 450);   // beri waktu animasi terlihat
+    });
   })();
 
   /* Tombol CTA magnetik */
