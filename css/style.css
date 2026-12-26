@@ -330,26 +330,24 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
 .docs__text { margin: 14px 0 0; white-space: nowrap; font-weight: 500; font-size: clamp(8.5px, 2.45vw, 0.85rem); line-height: 1.5; opacity: 0.75; }
 .docs__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 390px); }
 .btn-doc { --lean: 12px; display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 6px 14px; font-weight: 900; font-size: 0.7rem; line-height: 1.25; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; text-decoration: none; color: #0b0d14; background: linear-gradient(var(--lime), var(--lime)) 0 0 / 0% 100% no-repeat, #fff; clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); -webkit-tap-highlight-color: transparent; transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), scale 0.15s ease; }
-.btn-doc:active { scale: 0.95; }
 .btn-doc:focus-visible { outline: none; background-size: 100% 100%; }
 @media (hover: hover) { .btn-doc:hover { background-size: 100% 100%; } }
 .js .statement .cta .btn-doc { pointer-events: none; }
 .js .statement.is-cta .cta .btn-doc { pointer-events: auto; }
 
 .cta > *:not(.cta-bg) { position: relative; z-index: 1; }
-/* latar pendaftaran (diam): semburat biru & hijau plus gugus titik di dua sudut berseberangan; berhenti di atas footer */
-.cta-bg { position: absolute; left: 0; right: 0; top: 0; bottom: var(--foot, 110px); z-index: 0; pointer-events: none;
+/* latar pendaftaran: gradasi biru diam + sedikit piksel melayang di pinggir; berhenti di atas footer */
+.cta-bg { position: absolute; left: 0; right: 0; top: 0; bottom: var(--foot, 110px); z-index: 0; pointer-events: none; overflow: hidden;
   background:
-    radial-gradient(75% 34% at 104% 88%, rgba(0, 255, 163, 0.46), rgba(0, 230, 190, 0.16) 55%, transparent 100%),
-    radial-gradient(60% 28% at -6% 10%, rgba(0, 255, 180, 0.2), transparent 100%),
     radial-gradient(90% 46% at 100% 0%, rgba(70, 150, 255, 0.42), transparent 100%),
-    radial-gradient(80% 45% at 0% 70%, rgba(6, 18, 150, 0.3), transparent 100%);
+    radial-gradient(60% 30% at -6% 8%, rgba(110, 170, 255, 0.24), transparent 100%),
+    radial-gradient(80% 45% at 0% 70%, rgba(6, 18, 150, 0.3), transparent 100%),
+    radial-gradient(75% 34% at 104% 90%, rgba(70, 150, 255, 0.3), transparent 100%);
   -webkit-mask-image: linear-gradient(#000 calc(100% - 70px), transparent); mask-image: linear-gradient(#000 calc(100% - 70px), transparent); }
-.cta-bg::before, .cta-bg::after { content: ""; position: absolute; width: min(62%, 420px); height: 30%; background-size: 16px 16px; }
-.cta-bg::before { top: 0; right: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.5) 1.7px, transparent 2.2px);
-  -webkit-mask-image: radial-gradient(100% 100% at 100% 0%, #000 0%, transparent 85%); mask-image: radial-gradient(100% 100% at 100% 0%, #000 0%, transparent 85%); }
-.cta-bg::after { left: 0; bottom: 36px; background-image: radial-gradient(rgba(90, 255, 180, 0.7) 1.7px, transparent 2.2px);
-  -webkit-mask-image: radial-gradient(100% 100% at 0% 100%, #000 0%, transparent 85%); mask-image: radial-gradient(100% 100% at 0% 100%, #000 0%, transparent 85%); }
+.cta-bg i { position: absolute; width: var(--s); height: var(--s); background: var(--c); opacity: 0.6; animation: pix-float var(--d) ease-in-out var(--w) infinite alternate; animation-play-state: paused; }
+.cta-in .cta-bg i { animation-play-state: running; }
+@keyframes pix-float { from { transform: translate3d(0, 9px, 0); opacity: 0.3; } to { transform: translate3d(0, -13px, 0); opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) { .cta-bg i { animation: none; } }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--brand); color: #fff; padding: 0 clamp(20px, 4vw, 56px) clamp(22px, 3vw, 34px); }
@@ -474,12 +472,11 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
   .site-footer { padding: 0 18px 16px; }
   .site-footer__row { flex-direction: column; gap: 10px; padding-top: 10px; border-top-width: 1px; }
   .site-footer__links { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100%; }
-  .site-footer__ig { display: grid; grid-template-columns: auto auto; grid-template-areas: "label label" "icon value"; align-items: center; justify-content: start; column-gap: 7px; row-gap: 5px; }
-  .site-footer__ig span { grid-area: label; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; line-height: 1; opacity: 0.7; }
-  .site-footer__ig svg { grid-area: icon; width: 17px; height: 17px; }
-  .site-footer__ig strong { grid-area: value; font-size: clamp(0.74rem, 3.3vw, 0.85rem); line-height: 1.2; }
-  .site-footer__ig[href*="instagram"] { justify-content: end; }
-  .site-footer__ig[href*="instagram"] span { text-align: right; }
+  .site-footer__links { align-items: center; }
+  .site-footer__ig { display: inline-flex; align-items: center; gap: 7px; }
+  .site-footer__ig span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-footer__ig svg { width: 18px; height: 18px; }
+  .site-footer__ig strong { font-size: clamp(0.76rem, 3.5vw, 0.9rem); line-height: 1.2; }
 
   /* kotak piksel: dua gugus atas (kiri & kanan) dan dua gugus bawah, tengah dibiarkan bersih */
 }

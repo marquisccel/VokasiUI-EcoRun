@@ -433,17 +433,16 @@
     fitCta();
   })();
 
-  /* Beli Tiket: terasa ditekan, lalu memercikkan piksel kecil */
-  (function () {
-    var b = document.getElementById("ticket-btn");
-    if (!b) return;
+  /* Tombol pendaftaran & dokumen: terasa ditekan, lalu memercikkan piksel kecil */
+  Array.prototype.forEach.call(document.querySelectorAll("#ticket-btn, .btn-doc"), function (b) {
+    var total = b.id === "ticket-btn" ? 26 : 18;
     var colors = ["#ffffff", "#96ff2b", "#ffffff", "#9fb0ff"];
     function press() { gsap.to(b, { scale: 0.93, duration: 0.1, ease: "power2.out", overwrite: "auto" }); }
     function release() { gsap.to(b, { scale: 1, duration: 0.7, ease: "elastic.out(1, 0.4)", overwrite: "auto" }); }
     function burst() {
       var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      for (var i = 0; i < 26; i++) {
-        var d = document.createElement("i"), a = (i / 26) * Math.PI * 2 + Math.random() * 0.3, far = 40 + Math.random() * 60;
+      for (var i = 0; i < total; i++) {
+        var d = document.createElement("i"), a = (i / total) * Math.PI * 2 + Math.random() * 0.3, far = 40 + Math.random() * 60;
         var x = cx + Math.cos(a) * r.width * 0.46, y = cy + Math.sin(a) * r.height * 0.5;   // mulai dari tepi tombol
         d.className = "btn-pix"; d.setAttribute("aria-hidden", "true");
         d.style.setProperty("--s", (6 + Math.round(Math.random() * 6)) + "px");
@@ -469,7 +468,7 @@
       leaving = true;
       setTimeout(function () { leaving = false; window.location.assign(url); }, 450);   // beri waktu animasi terlihat
     });
-  })();
+  });
 
   /* Tombol CTA magnetik */
   var btn = document.querySelector("[data-magnetic]");
