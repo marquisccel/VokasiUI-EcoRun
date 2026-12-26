@@ -166,7 +166,7 @@
   }
 
   function updatePointer() {
-    if (cur.x > -999 && !scrolling) {
+    if (cur.x > -999 && (TOUCH || !scrolling)) {   // di HP jari tetap berpengaruh meski halaman ikut bergeser
       var r = canvas.getBoundingClientRect();
       mouse.x = cur.x - r.left;
       mouse.y = cur.y - r.top;
@@ -240,7 +240,21 @@
       if (cur.x > r.left - radius && cur.x < r.right + radius && cur.y > r.top - radius && cur.y < r.bottom + radius) { driftK = 1; idleFrames = 0; start(); }
     }
   }, { passive: true });
-  document.addEventListener("pointerleave", function () { cur.x = cur.y = -9999; });
+  /* HP: judul memencar mengikuti jari. Pakai touch event (pasif) karena tetap terkirim selagi halaman di-scroll */
+  function touchAt(e) {
+    var f = e.touches[0];
+    if (!f || !revealed || !canvas.parentNode) return;
+    cur.x = f.clientX; cur.y = f.clientY;
+    var r = canvas.getBoundingClientRect(), pad = radius * 0.6;
+    if (cur.x > r.left - pad && cur.x < r.right + pad && cur.y > r.top - pad && cur.y < r.bottom + pad) { driftK = 1; idleFrames = 0; start(); }
+  }
+  function touchGone() { cur.x = cur.y = -9999; }
+  window.addEventListener("touchstart", touchAt, { passive: true });
+  window.addEventListener("touchmove", touchAt, { passive: true });
+  window.addEventListener("touchend", touchGone, { passive: true });
+  window.addEventListener("touchcancel", touchGone, { passive: true });
+
+  document.addEventListener("pointerleave", function () { if (!TOUCH) cur.x = cur.y = -9999; });
   window.addEventListener("scroll", function () {
     scrolling = true;
     clearTimeout(scrollTimer);
@@ -255,9 +269,9 @@
       vx[i] += Math.cos(a) * sp;
       vy[i] += Math.sin(a) * sp - s * 0.25;
     }
-    if (TOUCH) cur.x = cur.y = -9999;
+    if (TOUCH) cur.x = cur.y = -9999;   // ketukan: letupan sekali, lalu menyatu lagi
   });
-  canvas.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") cur.x = cur.y = -9999; });
+  canvas.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse" && !TOUCH) cur.x = cur.y = -9999; });
 
   // dikendalikan dari timeline scroll (route marathon): judul larut lalu muncul lagi
   window.addEventListener("tagline:hide", function () { forcedHidden = true; if (revealed) startDissolve(); });
