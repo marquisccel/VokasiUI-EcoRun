@@ -308,15 +308,14 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
   padding: 34px 112px;
   font-family: inherit; font-size: clamp(1.2rem, 2.3vw, 1.6rem); font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
   color: #0b0d14;
-  background: linear-gradient(var(--lime), var(--lime)) 0 0 / 0% 100% no-repeat, #fff;
+  background: #fff;
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
   clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
   transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
   will-change: transform;
 }
 /* garis kecepatan di sisi kiri */
-@media (hover: hover) { .btn:hover { background-size: 100% 100%; } }
-.btn:focus-visible { background-size: 100% 100%; }
+.btn:focus-visible { text-decoration: underline; text-underline-offset: 6px; }
 .btn-pix { position: fixed; left: 0; top: 0; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); z-index: 30; pointer-events: none; }
 .btn__label, .btn:hover .btn:focus-visible { outline: none; }
 
@@ -329,9 +328,8 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
 .docs__title { margin: 0; font-weight: 800; font-size: clamp(1.15rem, 1.9vw, 1.55rem); line-height: 1.2; letter-spacing: -0.01em; }
 .docs__text { margin: 14px 0 0; white-space: nowrap; font-weight: 500; font-size: clamp(8.5px, 2.45vw, 0.85rem); line-height: 1.5; opacity: 0.75; }
 .docs__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 390px); }
-.btn-doc { --lean: 12px; display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 6px 14px; font-weight: 900; font-size: 0.7rem; line-height: 1.25; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; text-decoration: none; color: #0b0d14; background: linear-gradient(var(--lime), var(--lime)) 0 0 / 0% 100% no-repeat, #fff; clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); -webkit-tap-highlight-color: transparent; transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), scale 0.15s ease; }
-.btn-doc:focus-visible { outline: none; background-size: 100% 100%; }
-@media (hover: hover) { .btn-doc:hover { background-size: 100% 100%; } }
+.btn-doc { --lean: 12px; display: flex; align-items: center; justify-content: center; min-height: 42px; padding: 6px 14px; font-weight: 900; font-size: 0.7rem; line-height: 1.25; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; text-decoration: none; color: #0b0d14; background: #fff; clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); -webkit-tap-highlight-color: transparent; transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), scale 0.15s ease; }
+.btn-doc:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 4px; }
 .js .statement .cta .btn-doc { pointer-events: none; }
 .js .statement.is-cta .cta .btn-doc { pointer-events: auto; }
 
@@ -472,11 +470,11 @@ body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman 
   .site-footer { padding: 0 18px 16px; }
   .site-footer__row { flex-direction: column; gap: 10px; padding-top: 10px; border-top-width: 1px; }
   .site-footer__links { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100%; }
-  .site-footer__links { align-items: center; }
-  .site-footer__ig { display: inline-flex; align-items: center; gap: 7px; }
-  .site-footer__ig span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .site-footer__ig svg { width: 18px; height: 18px; }
-  .site-footer__ig strong { font-size: clamp(0.76rem, 3.5vw, 0.9rem); line-height: 1.2; }
+  .site-footer__links { align-items: flex-start; }
+  .site-footer__ig { display: grid; grid-template-columns: auto auto; grid-template-areas: "label label" "icon value"; justify-content: start; align-items: center; column-gap: 7px; row-gap: 6px; text-align: left; }
+  .site-footer__ig span { grid-area: label; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; line-height: 1; opacity: 0.7; }
+  .site-footer__ig svg { grid-area: icon; width: 18px; height: 18px; }
+  .site-footer__ig strong { grid-area: value; font-size: clamp(0.76rem, 3.5vw, 0.9rem); line-height: 1.2; }
 
   /* kotak piksel: dua gugus atas (kiri & kanan) dan dua gugus bawah, tengah dibiarkan bersih */
 }
