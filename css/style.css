@@ -3,6 +3,7 @@
   --blue-dark: #0a1280;
   --blue-deep: #060a3d;
   --lime: #96ff2b;
+  --brand: #1536ff;   /* biru header: latar pendaftaran */
   --yellow: #e8f21a;
   --white: #fff;
   --soft: rgba(255, 255, 255, 0.78);
@@ -259,9 +260,9 @@ body {
 }
 
 /* ---------- Statement ---------- */
-.statement { margin-top: 0; position: relative; z-index: 6; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; background: var(--lime); color: var(--blue-deep); overflow: hidden; }
+.statement { margin-top: 0; position: relative; z-index: 6; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; background: var(--brand); color: #fff; overflow: hidden; }
 .js .statement { background: none; }
-.js .statement.is-pinned { background: var(--lime); }
+.js .statement.is-pinned { background: var(--brand); }
 .statement__fill { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; display: none; pointer-events: none; }
 .statement__panel { position: relative; width: min(100% - 12vw, 1100px); margin: 0 auto; padding: 8vh 0; text-align: center; }
 .statement__text {
@@ -277,7 +278,10 @@ body {
 /* layar sentuh: panggung pendaftaran menempel dengan sticky dan selalu setinggi layar yang terlihat */
 .stage-sticky { height: 240vh; height: 240lvh; }
 .stage-sticky > .statement { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 0; }
-body.cta-in { background: var(--lime); }   /* pantulan scroll di dasar halaman ikut hijau, bukan putih */
+body.cta-in { background: var(--brand); }   /* pantulan scroll di dasar halaman ikut biru, bukan putih */
+
+/* sapuan piksel biru saat tombol menuju pendaftaran diketuk */
+.wipe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; z-index: 20; }
 
 /* ---------- CTA ---------- */
 /* Pendaftaran: satu panggung dengan narasi; narasi memudar lalu bagian ini muncul (diatur JS lewat scroll) */
@@ -290,15 +294,15 @@ body.cta-in { background: var(--lime); }   /* pantulan scroll di dasar halaman i
 .js .statement.is-cta .cta .btn { pointer-events: auto; }
 .cta > *:not(.cta__fl) { position: relative; z-index: 1; }
 /* kotak piksel mengambang, jarang dan tak beraturan */
-.cta__fl { position: absolute; z-index: 0; left: var(--x); top: var(--y); width: var(--s); height: var(--s); pointer-events: none; background: var(--c); border: var(--b, 0) solid #5fc400; animation: flt var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
+.cta__fl { position: absolute; z-index: 0; left: var(--x); top: var(--y); width: var(--s); height: var(--s); pointer-events: none; background: var(--c); border: var(--b, 0) solid #96ff2b; animation: flt var(--d) ease-in-out infinite alternate; animation-delay: var(--l); }
 @keyframes flt { from { transform: translate(0, 6px) rotate(0deg); } to { transform: translate(var(--dx, 4px), -14px) rotate(var(--r, 8deg)); } }
 @media (prefers-reduced-motion: reduce) { .cta__fl { animation: none; } }
-.cta__meta { margin: clamp(28px, 4vw, 44px) 0 0; font-size: clamp(0.75rem, 1.2vw, 0.95rem); font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue-deep); }
+.cta__meta { margin: clamp(28px, 4vw, 44px) 0 0; font-size: clamp(0.75rem, 1.2vw, 0.95rem); font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; }
 .cta__meta i { font-style: normal; margin: 0 0.6em; }
 .cta__meta span { white-space: nowrap; }
-.cta__title { margin: 0; font-family: "Archivo", system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: 1.05; letter-spacing: -0.02em; color: var(--blue-deep); }
-.cta__line { position: relative; width: min(100%, 1200px); height: 5px; margin: clamp(22px, 3vw, 34px) auto clamp(36px, 4.5vw, 52px); background: var(--blue-deep); }
-.cta__line::after { content: ""; position: absolute; left: 50%; top: 100%; width: 22px; height: 22px; background: var(--lime); border-right: 5px solid var(--blue-deep); border-bottom: 5px solid var(--blue-deep); transform: translate(-50%, -14px) rotate(45deg); }
+.cta__title { margin: 0; font-family: "Archivo", system-ui, sans-serif; font-weight: 800; font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: 1.05; letter-spacing: -0.02em; color: #fff; }
+.cta__line { position: relative; width: min(100%, 1200px); height: 5px; margin: clamp(22px, 3vw, 34px) auto clamp(36px, 4.5vw, 52px); background: #fff; }
+.cta__line::after { content: ""; position: absolute; left: 50%; top: 100%; width: 22px; height: 22px; background: var(--brand); border-right: 5px solid #fff; border-bottom: 5px solid #fff; transform: translate(-50%, -14px) rotate(45deg); }
 
 /* Tombol: aerodinamis, condong ke depan seperti pelari; hover = warna menyapu dari kiri ke kanan, bersih tanpa getar */
 .btn {
@@ -306,8 +310,8 @@ body.cta-in { background: var(--lime); }   /* pantulan scroll di dasar halaman i
   position: relative; display: inline-flex; align-items: center; gap: 16px; overflow: hidden;
   padding: 34px 112px;
   font-family: inherit; font-size: clamp(1.2rem, 2.3vw, 1.6rem); font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
-  color: #fff;
-  background: linear-gradient(#fff, #fff) 0 0 / 0% 100% no-repeat, #0b1233;
+  color: #0b1233;
+  background: linear-gradient(#fff, #fff) 0 0 / 0% 100% no-repeat, var(--lime);
   clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
   transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
   will-change: transform;
@@ -318,12 +322,12 @@ body.cta-in { background: var(--lime); }   /* pantulan scroll di dasar halaman i
 .btn__label, .btn:hover .btn:focus-visible { outline: none; }
 
 /* ---------- Footer ---------- */
-.site-footer { background: var(--lime); color: var(--blue-deep); padding: 0 clamp(20px, 4vw, 56px) clamp(22px, 3vw, 34px); }
-.site-footer__row { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; padding-top: 22px; border-top: 1.5px solid var(--blue-deep); }
-.site-footer__ig { display: inline-flex; align-items: center; gap: 10px; color: var(--blue-deep); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+.site-footer { background: var(--brand); color: #fff; padding: 0 clamp(20px, 4vw, 56px) clamp(22px, 3vw, 34px); }
+.site-footer__row { display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; flex-wrap: wrap; padding-top: 22px; border-top: 1.5px solid rgba(255, 255, 255, 0.65); }
+.site-footer__ig { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 500; font-size: 0.95rem; }
 .site-footer__ig strong { font-weight: 800; border-bottom: 2px solid transparent; transition: border-color 0.25s; }
 .site-footer__ig svg { transition: transform 0.25s; }
-.site-footer__ig:hover strong, .site-footer__ig:focus-visible strong { border-bottom-color: var(--blue-deep); }
+.site-footer__ig:hover strong, .site-footer__ig:focus-visible strong { border-bottom-color: #fff; }
 .site-footer__ig:hover svg, .site-footer__ig:focus-visible svg { transform: scale(1.12); }
 .site-footer__copy { margin: 0; font-size: 0.85rem; font-weight: 500; }
 @media (max-width: 560px) { .site-footer__row { justify-content: center; text-align: center; } }
@@ -415,13 +419,13 @@ body:not(.cta-in) .cta__fl { animation-play-state: paused; }
 @media (max-width: 560px) and (orientation: portrait) {
   .site-header img { transform-origin: 50% 0; }
   .tagline { font-size: min(26vw, 13.5vh); }
-  /* penanda scroll di dasar layar pertama */
-  .scroll-cue { display: flex; position: fixed; left: 0; right: 0; bottom: 14px; z-index: 7; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; font-size: 0.66rem; line-height: 1; font-weight: 800; letter-spacing: 0.32em; text-indent: 0.32em; text-transform: uppercase; color: #2f9e00; transition: opacity 0.2s, color 0.25s, bottom 0.3s ease; }
-  body.scrolled .scroll-cue { bottom: 34px; }
-  .scroll-cue i { width: 9px; height: 9px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg); animation: cue 1.4s ease-in-out infinite; }
-  body.on-green .scroll-cue { color: var(--blue); }
-  body.cta-in .scroll-cue { opacity: 0; }
-  body.cue-hold .scroll-cue { opacity: 0; }
+  /* tombol di dasar layar: scroll untuk berlari, atau ketuk untuk langsung ke pendaftaran */
+  .scroll-cue { display: flex; position: fixed; left: 50%; translate: -50% 0; bottom: 14px; z-index: 7; align-items: center; gap: 10px; margin: 0; padding: 11px 20px; border: 0; border-radius: 999px; white-space: nowrap; cursor: pointer; font: 800 0.68rem/1 "Archivo", system-ui, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: #fff; background: var(--brand); box-shadow: 0 6px 18px rgba(11, 18, 51, 0.22); -webkit-tap-highlight-color: transparent; transition: opacity 0.2s, color 0.25s, background-color 0.25s, bottom 0.3s ease, scale 0.15s ease, visibility 0.2s; }
+  .scroll-cue:active { scale: 0.94; }
+  body.scrolled .scroll-cue { bottom: 30px; }
+  .scroll-cue i { width: 7px; height: 7px; margin-top: -3px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; rotate: 45deg; animation: cue 1.4s ease-in-out infinite; }
+  body.on-green .scroll-cue { color: var(--brand); background: #fff; }
+  body.cta-in .scroll-cue, body.cue-hold .scroll-cue { opacity: 0; visibility: hidden; }
 
   .route { margin-top: 6vw; }
 
@@ -459,7 +463,7 @@ body:not(.cta-in) .cta__fl { animation-play-state: paused; }
   .route__stop { padding-top: calc(var(--dot) + 30px); }
   .route__body p { line-height: 1.5; }
 }
-@keyframes cue { 0%, 100% { translate: 0 0; } 50% { translate: 0 6px; } }
+@keyframes cue { 0%, 100% { translate: 0 0; } 50% { translate: 0 4px; } }
 @media (prefers-reduced-motion: reduce) { .scroll-cue i { animation: none; } }
 
 /* HP mendatar: semua isi pendaftaran + footer harus muat dalam tinggi yang pendek */

@@ -191,9 +191,11 @@
     var slack = Infinity, clash = false;
     /* HP tegak: tampilan awal sudah memuat garis start dan kartu pertama; scroll tinggal menjalankan pelari */
     var TALL = "(max-width: 560px) and (orientation: portrait)";
-    var cue = document.createElement("div");
-    cue.className = "scroll-cue"; cue.setAttribute("aria-hidden", "true");
-    cue.innerHTML = "<span>Scroll</span><i></i>";
+    var cue = document.createElement("button");
+    cue.type = "button"; cue.className = "scroll-cue";
+    cue.setAttribute("aria-label", "Langsung ke pendaftaran");
+    cue.innerHTML = "<span>Scroll &middot; Lihat Tiket</span><i aria-hidden=\"true\"></i>";
+    cue.addEventListener("click", function () { if (window.__toTicket) window.__toTicket(); });
     document.body.appendChild(cue);
     function lowCue() { document.body.classList.toggle("scrolled", window.scrollY > 8); }
     window.addEventListener("scroll", lowCue, { passive: true }); lowCue();
@@ -297,7 +299,7 @@
   (function () {
     var cta = document.querySelector(".cta");
     if (!cta) return;
-    var L = "#e6ffbf", D = "#5fc400", N = "#0b1233", O = "transparent";
+    var L = "#ffffff", D = "#96ff2b", N = "#7f93ff", O = "transparent";
     // [x%, y%, ukuran(px), warna, border, durasi(s), jeda(s), geser x(px), putar(deg)]
     var spec = [
       [5, 10, 26, L, 0, 7, 0, 6, 10], [14, 32, 10, D, 0, 5.5, -2, -4, -8], [3, 52, 16, O, "3px", 8, -4, 5, 12],
@@ -334,7 +336,7 @@
     }
     function draw() {
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#96ff2b";
+      ctx.fillStyle = "#1536ff";
       if (prog >= 1) { ctx.fillRect(0, 0, W, H); return; }
       for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
         var k = Math.min(1, Math.max(0, (prog - thr[y * cols + x]) / 0.12));
@@ -398,6 +400,37 @@
       onLeaveBack: function () { pinned = false; sec.classList.remove("is-pinned"); show(); reveal.timeScale(2.5).reverse(); },
       onUpdate: drive
     });
+    /* lompat ke pendaftaran: piksel biru menyapu layar dari bawah, halaman dipindah di baliknya, lalu piksel memudar */
+    var jumping = false;
+    window.__toTicket = function () {
+      if (jumping) return;
+      jumping = true;
+      var w = document.createElement("canvas"); w.className = "wipe"; w.setAttribute("aria-hidden", "true");
+      document.body.appendChild(w);
+      var g = w.getContext("2d"), o = { v: 0 };
+      w.width = w.clientWidth; w.height = w.clientHeight;
+      var size = Math.round(w.width / 10), nx = Math.ceil(w.width / size), ny = Math.ceil(w.height / size), delay = [];
+      for (var y = 0; y < ny; y++) for (var x = 0; x < nx; x++) delay.push(Math.random() * 0.4 + (1 - y / ny) * 0.6);
+      function paint() {
+        g.clearRect(0, 0, w.width, w.height); g.fillStyle = "#1536ff";
+        for (var i = 0; i < delay.length; i++) {
+          var k = Math.min(1, Math.max(0, (o.v * 1.15 - delay[i]) / 0.15));
+          if (!k) continue;
+          var s = size * k, off = (size - s) / 2;
+          g.fillRect((i % nx) * size + off, Math.floor(i / nx) * size + off, s + 0.8, s + 0.8);
+        }
+      }
+      gsap.to(o, { v: 1, duration: 0.6, ease: "power2.in", onUpdate: paint, onComplete: function () {
+        window.scrollTo({ top: document.documentElement.scrollHeight - window.innerHeight, left: 0, behavior: "instant" });
+        ScrollTrigger.update();
+        reveal.progress(1);
+        pos.v = 1; tl.progress(1); sec.classList.add("is-cta"); document.body.classList.add("cta-in");
+        drive();
+        /* isi pendaftaran masuk berurutan begitu tirai biru memudar */
+        gsap.fromTo(items, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out", stagger: 0.07, delay: 0.15 });
+        gsap.to(w, { opacity: 0, duration: 0.45, delay: 0.1, ease: "power1.out", onComplete: function () { w.remove(); jumping = false; } });
+      } });
+    };
     var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () {
       if (window.innerWidth !== lastW || Math.abs(window.innerHeight - lastH) > 160) build();   // abaikan address bar HP
     }, 200); });
