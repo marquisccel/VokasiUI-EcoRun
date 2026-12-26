@@ -309,19 +309,21 @@
       var s = document.createElement("canvas"), g = s.getContext("2d");
       function font() { g.font = "900 " + size + "px Archivo, system-ui, sans-serif"; if ("fontStretch" in g) g.fontStretch = "semi-expanded"; }
       font();
-      var w = Math.ceil(g.measureText(word).width + size * 0.6), h = Math.ceil(size * 1.2);
+      var w = Math.ceil(g.measureText(word).width + size * 1.3), h = Math.ceil(size * 1.2);
       s.width = Math.ceil(w * dpr); s.height = Math.ceil(h * dpr);
-      g.scale(dpr, dpr); font(); g.textBaseline = "middle"; g.fillStyle = "rgba(255, 255, 255, 0.07)";
+      g.scale(dpr, dpr); font(); g.textBaseline = "middle"; g.fillStyle = "rgba(255, 255, 255, 0.055)";
       g.fillText(word, 0, h / 2);
       return { img: s, w: w, h: h };
     }
     function build() {
-      W = cta.clientWidth; H = cta.clientHeight;
+      var foot = cta.parentNode.querySelector(".site-footer");
+      W = cta.clientWidth; H = cta.clientHeight - (foot ? foot.offsetHeight : 0);   // latar berhenti di atas footer
       if (!W || !H) return;
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      var size = Math.round(Math.min(84, Math.max(36, Math.min(W, H) * 0.12)));
-      pitch = size * 1.3; D = Math.ceil(Math.sqrt(W * W + H * H));
+      cv.style.height = H + "px";
+      var size = Math.round(Math.min(150, Math.max(64, Math.min(W, H) * 0.23)));
+      pitch = size * 1.75; D = Math.ceil(Math.sqrt(W * W + H * H));
       stamps = [stamp("VOKASI UI", size), stamp("ECO RUN", size)];
       draw();
     }
@@ -333,10 +335,21 @@
       var rows = Math.ceil(D / 2 / pitch);
       for (var r = -rows; r <= rows; r++) {
         var k = Math.abs(r) % 2, s = stamps[k];
-        var move = (t * 16 + Math.abs(r) * s.w * 0.37) % s.w;   // 16 px per detik: pelan
+        var move = (t * 14 + Math.abs(r) * s.w * 0.37) % s.w;   // 16 px per detik: pelan
         var x = -D / 2 - s.w + (k === 0 ? move : s.w - move);   // VOKASI UI ke atas, ECO RUN ke bawah
         for (; x < D / 2; x += s.w) ctx.drawImage(s.img, x, r * pitch - s.h / 2, s.w, s.h);
       }
+      /* pudarkan di belakang isi (tengah) dan menjelang footer, supaya teks utama tetap yang paling terbaca */
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(W * 0.62, H * 0.46);
+      var mid = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      mid.addColorStop(0, "rgba(0, 0, 0, 0.9)"); mid.addColorStop(0.55, "rgba(0, 0, 0, 0.7)"); mid.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = mid; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+      var low = ctx.createLinearGradient(0, H - 90, 0, H);
+      low.addColorStop(0, "rgba(0, 0, 0, 0)"); low.addColorStop(1, "rgba(0, 0, 0, 1)");
+      ctx.fillStyle = low; ctx.fillRect(0, H - 90, W, 90);
+      ctx.globalCompositeOperation = "source-over";
     }
     gsap.ticker.add(function (time) {
       if (!document.body.classList.contains("cta-in")) { last = time; return; }
